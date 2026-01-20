@@ -1,0 +1,2965 @@
+######## FORMER SMOKERS INHANCE #########
+
+# Clean environment ----
+rm(list = ls())   #  environment
+graphics.off()    #  plot
+cat("\014")       #  console
+
+# Diretory -----
+setwd("C:/Users/Matheus/Documents/doutorado/accamargo/former_smokers/arquivo")
+
+# Data ----
+dados <- read.csv2("data.csv")
+
+# Filter former smokers ----
+library(dplyr)
+table(dados$tb_status) # 0=never, 1=former, 2=current user of tobacco (cigarette, cigar pipe) (former stop smoking cigarette, pipe and cigar for more than 1 year).
+
+dados <- dados %>%
+         filter(tb_status == 1)
+
+# Filter subtypes (oral cavity, oropharynx, larynx + SCC) ----
+table(dados$subtype2)
+dados <- dados %>%
+  filter(subtype2 %in% c(0, 1, 2, 5))
+
+table(dados$casescc)
+dados <- dados %>%
+  filter(casescc %in% c(1, 2))
+
+# Descriptive ----
+dados$subtype2 <- factor(dados$subtype2, levels = c(0,1,2,5), 
+                         labels = c("controle", "cav oral", "orofaringe","laringe"))
+
+# Former smokers with HNC
+sum(dados$subtype2 %in% c("cav oral", "orofaringe","laringe"))
+
+# Former smokers without HNC
+sum(!(dados$subtype2 %in% c("cav oral", "orofaringe","laringe")))
+
+# HNSCC
+dados <- dados %>%
+  mutate(dadosubtype3 = case_when(
+    subtype2 == "controle" ~ NA_character_,
+    TRUE ~ subtype2
+  ))
+
+sub <- table(dados$dadosubtype3)
+sub1 <- round(100 * prop.table(sub), 1)  
+sub1
+
+# Sex
+sex <- table(dados$sex, dados$subtype2)
+sex1 <- round(100 * prop.table(sex, margin = 2), 1)  
+sex 
+sex1 
+chisq.test(sex) 
+paste0(sex, " (", sex1, ")") 
+
+sum(is.na(dados$sex))
+
+# Age
+dados <- dados %>%
+         mutate(age_cat = case_when(
+           age < 60 ~ "<60",
+           age >= 60 & age < 70 ~ "60 - 69",
+           age >= 70 ~ ">70"))
+
+age <- table(dados$age_cat, dados$subtype2)
+age1 <- round(100 * prop.table(age, margin = 2), 1)  
+age 
+age1 
+chisq.test(age) 
+paste0(age, " (", age1, ")") 
+
+sum(is.na(dados$age_cat))
+
+# Ethnicity
+table(dados$race)
+dados <- dados %>%
+  mutate(race_cat = case_when(
+    race == 1 ~ "White",
+    race == 2 ~ "Black",
+    race == 6 ~ "Brazilian",
+    TRUE ~ "Others"))
+
+table(dados$race_cat)
+
+race <- table(dados$race_cat, dados$subtype2)
+race1 <- round(100 * prop.table(race, margin = 2), 1)  
+race 
+race1 
+chisq.test(race) 
+paste0(race, " (", race1, ")")
+
+sum(is.na(dados$race_cat))
+
+# Education
+table(dados$education_level)
+
+dados <- dados %>%
+  mutate(edu_cat = case_when(
+    education_level %in% c(0, 1) ~ "0-8",
+    education_level %in% c(2, 3) ~ "9-11",
+    education_level %in% c(4, 5) ~ ">11"))
+
+edu <- table(dados$edu_cat, dados$subtype2)
+edu1 <- round(100 * prop.table(edu, margin = 2), 1)  
+edu 
+edu1 
+chisq.test(edu) 
+paste0(edu, " (", edu1, ")")
+
+sum(is.na(dados$edu_cat))
+
+# Income
+table(dados$income)
+
+dados <- dados %>%
+  mutate(inc_cat = case_when(
+    income %in% c(1, 2) ~ "≤ US$29,999",
+    income %in% c(3, 4) ~ "US$30,000-US$59,999",
+    income == 5 ~ "“≥ US$60,000"))
+
+inc <- table(dados$inc_cat, dados$subtype2)
+inc1 <- round(100 * prop.table(inc, margin = 2), 1)  
+inc 
+inc1 
+chisq.test(inc) 
+paste0(inc, " (", inc1, ")")
+
+sum(is.na(dados$inc_cat))
+
+# Familiar history (cancer related tobacco)
+table(dados$num_fam_tobcancerb)
+
+fam <- table(dados$num_fam_tobcancerb, dados$subtype2)
+fam1 <- round(100 * prop.table(fam, margin = 2), 1)  
+fam 
+fam1 
+chisq.test(fam) 
+paste0(fam, " (", fam1, ")")
+
+sum(is.na(dados$num_fam_tobcancerb))
+
+# Tobacco (pack-years)
+table(dados$Tobaccoyearq, dados$subtype2)
+
+dados <- dados %>%
+  mutate(tabpack = case_when(
+    Tobaccoyearq == 1 ~ "0.1-10",
+    Tobaccoyearq %in% c(2, 3) ~ "11-30",
+    Tobaccoyearq %in% c(4, 5) ~ "31-50",
+    Tobaccoyearq == 6 ~ "“> 50"))
+
+tabpack <- table(dados$tabpack, dados$subtype2)
+tabpack1 <- round(100 * prop.table(tabpack, margin = 2), 1)  
+tabpack 
+tabpack1 
+chisq.test(tabpack) 
+paste0(tabpack, " (", tabpack1, ")")
+
+sum(is.na(dados$tabpack))
+
+# Age start smoking 
+table(dados$age_start_smokingq, dados$subtype2)
+
+dados <- dados %>%
+  mutate(start_smok = case_when(
+    age_start_smokingq %in% c(1, 2) ~ "≤ 15",
+    age_start_smokingq == 3 ~ "16-20",
+    age_start_smokingq %in% c(4, 5) ~ "> 20"))
+
+sta_smok <- table(dados$start_smok, dados$subtype2)
+sta_smok1 <- round(100 * prop.table(sta_smok, margin = 2), 1)  
+sta_smok 
+sta_smok1 
+chisq.test(sta_smok) 
+paste0(sta_smok, " (", sta_smok1, ")")
+
+sum(is.na(dados$start_smok))
+
+# Age stop smoking 
+table(dados$Age_stop_smokingq, dados$subtype2)
+
+dados <- dados %>%
+  mutate(stop_smok = case_when(
+    Age_stop_smokingq %in% c(1, 2) ~ "≤ 45",
+    Age_stop_smokingq == 3 ~ "46 - 55",
+    Age_stop_smokingq %in% c(4) ~ "> 55"))
+
+sto_smok <- table(dados$stop_smok, dados$subtype2)
+sto_smok1 <- round(100 * prop.table(sto_smok, margin = 2), 1)  
+sto_smok 
+sto_smok1 
+chisq.test(sto_smok) 
+paste0(sto_smok, " (", sto_smok1, ")")
+
+sum(is.na(dados$stop_smok))
+
+# Time since stop smoking 
+table(dados$time_since_smokingq, dados$subtype2)
+
+dados <- dados %>%
+  mutate(time_smok = case_when(
+    time_since_smokingq == 1 ~ "1-10",
+    time_since_smokingq == 2 ~ "11-20",
+    time_since_smokingq == 3 ~ "21-30",
+    time_since_smokingq %in% c(4, 5, 6, 7) ~ "> 30"))
+
+time_smok <- table(dados$time_smok, dados$subtype2)
+time_smok1 <- round(100 * prop.table(time_smok, margin = 2), 1)  
+time_smok 
+time_smok1 
+chisq.test(time_smok) 
+paste0(time_smok, " (", time_smok1, ")")
+
+sum(is.na(dados$time_smok))
+
+# Drinking status
+table(dados$drinking_status, dados$subtype2)
+
+drink <- table(dados$drinking_status, dados$subtype2)
+drink1 <- round(100 * prop.table(drink, margin = 2), 1)  
+drink 
+drink1 
+chisq.test(drink) 
+paste0(drink, " (", drink1, ")")
+
+sum(is.na(dados$drinking_status))
+
+# Number drinks
+table(dados$drink_dayq, dados$subtype2)
+
+dados <- dados %>%
+  mutate(drink_day_cat = case_when(
+    drink_dayq %in% c(0,1) ~ "0 - 0.9",
+    drink_dayq == 2 ~ "1 - 2.9",
+    drink_dayq == 3 ~ "3 - 4.9",
+    drink_dayq == 4 ~ ">= 5"))
+
+drink_day <- table(dados$drink_day_cat, dados$subtype2)
+drink_day1 <- round(100 * prop.table(drink_day, margin = 2), 1)  
+drink_day 
+drink_day1 
+chisq.test(drink_day) 
+paste0(drink_day, " (", drink_day1, ")")
+
+sum(is.na(dados$drink_day))
+
+# Age start drinking 
+table(dados$age_start_drinkingq, dados$subtype2)
+
+dados <- dados %>%
+  mutate(start_drink = case_when(
+    age_start_drinkingq == 0 ~ "never drinker",
+    age_start_smokingq %in% c(1, 2) ~ "≤ 15",
+    age_start_smokingq == 3 ~ "16-20",
+    age_start_smokingq %in% c(4, 5) ~ "> 20"))
+
+sta_drink <- table(dados$start_drink, dados$subtype2)
+sta_drink1 <- round(100 * prop.table(sta_drink, margin = 2), 1)  
+sta_drink 
+sta_drink1 
+chisq.test(sta_drink) 
+paste0(sta_drink, " (", sta_drink1, ")")
+
+sum(is.na(dados$start_drink))
+
+# Age stop drinking 
+table(dados$age_stop_drinkingq, dados$subtype2)
+
+dados <- dados %>%
+  mutate(stop_drink = case_when(
+    age_stop_drinkingq == 0 ~ "never drinker",
+    age_stop_drinkingq %in% c(1, 2) ~ "≤ 45",
+    age_stop_drinkingq == 3 ~ "46 - 55",
+    age_stop_drinkingq %in% c(4) ~ "> 55",
+    age_stop_drinkingq == 8 ~ "current drinker"))
+
+stop_drink <- table(dados$stop_drink, dados$subtype2)
+stop_drink1 <- round(100 * prop.table(stop_drink, margin = 2), 1)  
+stop_drink 
+stop_drink1 
+chisq.test(stop_drink) 
+paste0(stop_drink, " (", stop_drink1, ")")
+
+sum(is.na(dados$stop_drink))
+
+# Time since stop drinking 
+table(dados$time_since_drinkingq, dados$subtype2)
+
+dados <- dados %>%
+  mutate(time_drink = case_when(
+    time_since_drinkingq == 0 ~ "never drinkers",
+    time_since_drinkingq == 1 ~ "1-10",
+    time_since_drinkingq == 2 ~ "11-20",
+    time_since_drinkingq %in% c(3, 4, 5) ~ "> 20",
+    time_since_drinkingq == 6 ~ "current drinkers",))
+
+time_drink <- table(dados$time_drink, dados$subtype2)
+time_drink1 <- round(100 * prop.table(time_drink, margin = 2), 1)  
+time_drink 
+time_drink1 
+chisq.test(time_drink) 
+paste0(time_drink, " (", time_drink1, ")")
+
+sum(is.na(dados$time_drink))
+
+# Relevel for logistic regression (independent variables) ----
+
+# Age
+table(dados$age_cat)
+dados$age_cat <- relevel(factor(dados$age_cat), ref = "<60")
+
+# Ethnicity
+table(dados$race_cat)
+dados$race_cat <- relevel(factor(dados$race_cat), ref = "White")
+
+#Education
+table(dados$edu_cat)
+dados$edu_cat <- relevel(factor(dados$edu_cat), ref = ">11")
+
+#Income
+table(dados$inc_cat)
+dados$inc_cat <- relevel(factor(dados$inc_cat), ref = "“≥ US$60,000")
+
+#Family History
+table(dados$num_fam_tobcancerb) #ref == 0 (no)
+
+# Tobaco pack years
+table(dados$tabpack)
+dados$tabpack <- relevel(factor(dados$tabpack), ref = "0.1-10")
+
+# Age start smoking
+table(dados$start_smok)
+dados$start_smok <- relevel(factor(dados$start_smok), ref = "> 20")
+
+# Age stop smoking
+table(dados$stop_smok)
+dados$stop_smok <- relevel(factor(dados$stop_smok), ref = "≤ 45")
+
+# Time since stop smoking
+table(dados$time_smok)
+dados$time_smok <- relevel(factor(dados$time_smok), ref = "> 30")
+
+# Drinking status
+table(dados$drinking_status) # 0 == never (reference)
+
+# Number drinks day
+table(dados$drink_day_cat)
+dados$drink_day_cat <- relevel(factor(dados$drink_day_cat), ref = "0 - 0.9")
+
+# Age start drinking
+table(dados$start_drink)
+dados$start_drink <- relevel(factor(dados$start_drink), ref = "never drinker")
+
+# Age stop drinking
+table(dados$stop_drink)
+dados$stop_drink <- relevel(factor(dados$stop_drink), ref = "never drinker")
+
+# Time since stop drinking
+table(dados$time_drink)
+dados$time_drink <- relevel(factor(dados$time_drink), ref = "never drinkers")
+
+# Create data by subtypes (larynx, oropharynx and oral cavity SCC) ----
+table(dados$Larynxscc)
+table(dados$Oropharynxscc)
+table(dados$Oralscc)
+
+dadoslarynx <- dados %>%
+  filter(!is.na(Larynxscc))
+dadosoropharynx <- dados %>%
+  filter(!is.na(Oropharynxscc))
+dadosoral <- dados %>%
+  filter(!is.na(Oralscc))
+
+# Save data of each subsite ----
+write.csv2(dadoslarynx, file = "datalarynx.csv", row.names = FALSE)
+write.csv2(dadosoropharynx, file = "dataoropharynx.csv", row.names = FALSE)
+write.csv2(dadosoral, file = "dataoral.csv", row.names = FALSE)
+
+# Logistic regression ----
+library(MASS)
+library (ResourceSelection)
+
+# Univariate (simple) analysis (Oral Cavity) ----
+
+table(dadosoral$Oralscc)
+dadosoral <- dadosoral %>%
+  mutate(Oralscc = case_when(
+    Oralscc == 2 ~ 0,         # control as reference
+    TRUE ~ Oralscc))
+
+# Sex
+chisq.test(table(dadosoral$Oralscc, dadosoral$sex), correct = TRUE) # 0.653
+sum(is.na(dadosoral$sex))  # 11 missing
+
+fit.sex <- glm(Oralscc ~ sex, family = binomial(logit), data = dadosoral)
+summary(fit.sex) 
+confint(fit.sex)  
+
+exp(coef(fit.sex)) 
+exp(confint(fit.sex)) 
+
+# Age
+chisq.test(table(dadosoral$Oralscc, dadosoral$age_cat), correct = TRUE) # 0.043
+sum(is.na(dadosoral$age_cat))  # 0 missing
+
+fit.age <- glm(Oralscc ~ age_cat, family = binomial(logit), data = dadosoral)
+summary(fit.age) 
+confint(fit.age)  
+
+exp(coef(fit.age)) 
+exp(confint(fit.age)) 
+
+# Race
+chisq.test(table(dadosoral$Oralscc, dadosoral$race_cat), correct = TRUE) # < 2.2e-16
+sum(is.na(dadosoral$race_cat)) # 0 missing
+
+fit.race <- glm(Oralscc ~ race_cat, family = binomial(logit), data = dadosoral)
+summary(fit.race) 
+confint(fit.race)  
+
+exp(coef(fit.race)) 
+exp(confint(fit.race))
+
+# Education
+chisq.test(table(dadosoral$Oralscc, dadosoral$edu_cat), correct = TRUE) # 3.371e-06
+sum(is.na(dadosoral$edu_cat)) # 83 missing
+
+fit.edu <- glm(Oralscc ~ edu_cat, family = binomial(logit), data = dadosoral)
+summary(fit.edu) 
+confint(fit.edu)  
+
+exp(coef(fit.edu)) 
+exp(confint(fit.edu))
+
+# Modelling (missing = category)
+dadosoral <- dadosoral %>%
+  mutate(edu_cat1 = case_when(
+   is.na(edu_cat) ~ "missing",
+    TRUE ~ edu_cat
+  ))
+
+fit.edu1 <- glm(Oralscc ~ edu_cat1, family = binomial(logit), data = dadosoral)
+summary(fit.edu1) 
+confint(fit.edu1)  
+
+exp(coef(fit.edu1)) 
+exp(confint(fit.edu1))
+
+# Income
+chisq.test(table(dadosoral$Oralscc, dadosoral$inc_cat), correct = TRUE) # 0.0001
+sum(is.na(dadosoral$inc_cat)) # 4563 missing (!)
+
+fit.inc <- glm(Oralscc ~ inc_cat, family = binomial(logit), data = dadosoral)
+summary(fit.inc) 
+confint(fit.inc)  
+
+exp(coef(fit.inc)) 
+exp(confint(fit.inc))
+
+# Family history
+chisq.test(table(dadosoral$Oralscc, dadosoral$num_fam_tobcancerb), correct = TRUE) # 0.010
+sum(is.na(dadosoral$num_fam_tobcancerb)) # 1959 missing (!)
+
+fit.hist <- glm(Oralscc ~ num_fam_tobcancerb, family = binomial(logit), data = dadosoral)
+summary(fit.hist) 
+confint(fit.hist)  
+
+exp(coef(fit.hist)) 
+exp(confint(fit.hist))
+
+# Modelling (missing = category)
+dadosoral <- dadosoral %>%
+  mutate(num_fam_tobcancerb1 = case_when(
+    is.na(num_fam_tobcancerb) ~ "missing",
+    TRUE ~ as.character(num_fam_tobcancerb)
+  ))
+
+fit.hist1 <- glm(Oralscc ~ num_fam_tobcancerb1, family = binomial(logit), data = dadosoral)
+summary(fit.hist1) 
+confint(fit.hist1)  
+
+exp(coef(fit.hist1)) 
+exp(confint(fit.hist1))
+
+# Tobacco pack years
+chisq.test(table(dadosoral$Oralscc, dadosoral$tabpack), correct = TRUE) # < 2.2e-16
+sum(is.na(dadosoral$tabpack)) # 97 missing
+
+fit.pack <- glm(Oralscc ~ tabpack, family = binomial(logit), data = dadosoral)
+summary(fit.pack) 
+confint(fit.pack)  
+
+exp(coef(fit.pack)) 
+exp(confint(fit.pack))
+
+# Modelling (missing = category)
+dadosoral <- dadosoral %>%
+  mutate(
+  tabpack1 = case_when(
+  is.na(tabpack) ~ "missing",
+  TRUE ~ as.character(tabpack)),
+  tabpack1 = factor(tabpack1, levels = c(levels(tabpack), "missing")))
+
+fit.pack1 <- glm(Oralscc ~ tabpack1, family = binomial(logit), data = dadosoral)
+summary(fit.pack1) 
+confint(fit.pack1)  
+
+exp(coef(fit.pack1)) 
+exp(confint(fit.pack1))
+
+# Age start smoking
+chisq.test(table(dadosoral$Oralscc, dadosoral$start_smok), correct = TRUE) # 0.0103
+sum(is.na(dadosoral$start_smok)) # 39 missing
+
+fit.startsmok <- glm(Oralscc ~ start_smok, family = binomial(logit), data = dadosoral)
+summary(fit.startsmok) 
+confint(fit.startsmok)  
+
+exp(coef(fit.startsmok)) 
+exp(confint(fit.startsmok))
+
+# Modelling (missing = category)
+dadosoral <- dadosoral %>%
+  mutate(
+    startsmok1 = case_when(
+      is.na(start_smok) ~ "missing",
+      TRUE ~ as.character(start_smok)),
+    startsmok1 = factor(startsmok1, levels = c(levels(start_smok), "missing")))
+
+fit.startsmok1 <- glm(Oralscc ~ startsmok1, family = binomial(logit), data = dadosoral)
+summary(fit.startsmok1) 
+confint(fit.startsmok1)  
+
+exp(coef(fit.startsmok1)) 
+exp(confint(fit.startsmok1))
+
+# Age stop smoking
+chisq.test(table(dadosoral$Oralscc, dadosoral$stop_smok), correct = TRUE) # < 2.2e-16
+sum(is.na(dadosoral$stop_smok)) # 7 missing
+
+fit.stopsmok <- glm(Oralscc ~ stop_smok, family = binomial(logit), data = dadosoral)
+summary(fit.stopsmok) 
+confint(fit.stopsmok)  
+
+exp(coef(fit.stopsmok)) 
+exp(confint(fit.stopsmok))
+
+# Modelling (missing = category)
+dadosoral <- dadosoral %>%
+  mutate(
+    stop_smok1 = case_when(
+      is.na(stop_smok) ~ "missing",
+      TRUE ~ as.character(stop_smok)),
+    stop_smok1 = factor(stop_smok1, levels = c(levels(stop_smok), "missing")))
+
+fit.stop_smok1 <- glm(Oralscc ~ stop_smok1, family = binomial(logit), data = dadosoral)
+summary(fit.stop_smok1) 
+confint(fit.stop_smok1)  
+
+exp(coef(fit.stop_smok1)) 
+exp(confint(fit.stop_smok1))
+
+# Time since stop smoking
+chisq.test(table(dadosoral$Oralscc, dadosoral$time_smok), correct = TRUE) # < 2.2e-16
+sum(is.na(dadosoral$time_smok)) # 19 missing
+
+fit.timesmok <- glm(Oralscc ~ time_smok, family = binomial(logit), data = dadosoral)
+summary(fit.timesmok) 
+confint(fit.timesmok)  
+
+exp(coef(fit.timesmok)) 
+exp(confint(fit.timesmok))
+
+# Modelling (missing = category)
+dadosoral <- dadosoral %>%
+  mutate(
+    time_smok1 = case_when(
+      is.na(time_smok) ~ "missing",
+      TRUE ~ as.character(time_smok)),
+    time_smok1 = factor(time_smok1, levels = c(levels(time_smok), "missing")))
+
+fit.time_smok1 <- glm(Oralscc ~ time_smok1, family = binomial(logit), data = dadosoral)
+summary(fit.time_smok1) 
+confint(fit.time_smok1)  
+
+exp(coef(fit.time_smok1)) 
+exp(confint(fit.time_smok1))
+
+# Drinking status
+dadosoral$drinking_status <- as.factor(dadosoral$drinking_status)
+chisq.test(table(dadosoral$Oralscc, dadosoral$drinking_status), correct = TRUE) # < 2.2e-16
+sum(is.na(dadosoral$drinking_status))  # 950 missing
+
+fit.drinkstatus <- glm(Oralscc ~ drinking_status, family = binomial(logit), data = dadosoral)
+summary(fit.drinkstatus) 
+confint(fit.drinkstatus)  
+
+exp(coef(fit.drinkstatus)) 
+exp(confint(fit.drinkstatus))
+
+# Modelling (missing = category)
+dadosoral <- dadosoral %>%
+  mutate(
+    drinking_status1 = case_when(
+      is.na(drinking_status) ~ "missing",
+      TRUE ~ as.character(drinking_status)),
+    drinking_status1 = factor(drinking_status1, levels = c(levels(drinking_status), "missing")))
+
+fit.drinking_status1 <- glm(Oralscc ~ drinking_status1, family = binomial(logit), data = dadosoral)
+summary(fit.drinking_status1) 
+confint(fit.drinking_status1)  
+
+exp(coef(fit.drinking_status1)) 
+exp(confint(fit.drinking_status1))
+
+# Number drinks day
+chisq.test(table(dadosoral$Oralscc, dadosoral$drink_day_cat), correct = TRUE) # < 2.2e-16
+sum(is.na(dadosoral$drink_day_cat))  # 128 missing
+
+fit.drinkday <- glm(Oralscc ~ drink_day_cat, family = binomial(logit), data = dadosoral)
+summary(fit.drinkday) 
+confint(fit.drinkday)  
+
+exp(coef(fit.drinkday)) 
+exp(confint(fit.drinkday))
+
+# Modelling (missing = category)
+dadosoral <- dadosoral %>%
+  mutate(
+    drink_day_cat1 = case_when(
+      is.na(drink_day_cat) ~ "missing",
+      TRUE ~ as.character(drink_day_cat)),
+    drink_day_cat1 = factor(drink_day_cat1, levels = c(levels(drink_day_cat), "missing")))
+
+fit.drink_day_cat1 <- glm(Oralscc ~ drink_day_cat1, family = binomial(logit), data = dadosoral)
+summary(fit.drink_day_cat1) 
+confint(fit.drink_day_cat1)  
+
+exp(coef(fit.drink_day_cat1)) 
+exp(confint(fit.drink_day_cat1))
+
+# Age start drinking
+chisq.test(table(dadosoral$Oralscc, dadosoral$start_drink), correct = TRUE) #  0.04456
+sum(is.na(dadosoral$start_drink)) # 32 missing
+
+fit.startdrink <- glm(Oralscc ~ start_drink, family = binomial(logit), data = dadosoral)
+summary(fit.startdrink) 
+confint(fit.startdrink)  
+
+exp(coef(fit.startdrink)) 
+exp(confint(fit.startdrink))
+
+# Modelling (missing = category)
+dadosoral <- dadosoral %>%
+  mutate(
+    start_drink1 = case_when(
+      is.na(start_drink) ~ "missing",
+      TRUE ~ as.character(start_drink)),
+    start_drink1 = factor(start_drink1, levels = c(levels(start_drink), "missing")))
+
+fit.start_drink1 <- glm(Oralscc ~ start_drink1, family = binomial(logit), data = dadosoral)
+summary(fit.start_drink1) 
+confint(fit.start_drink1)  
+
+exp(coef(fit.start_drink1)) 
+exp(confint(fit.start_drink1))
+
+# Age stop drinking
+chisq.test(table(dadosoral$Oralscc, dadosoral$stop_drink), correct = TRUE) # < 2.2e-16
+sum(is.na(dadosoral$stop_drink)) # 895 missing
+
+fit.stopdrink <- glm(Oralscc ~ stop_drink, family = binomial(logit), data = dadosoral)
+summary(fit.stopdrink) 
+confint(fit.stopdrink)  
+
+exp(coef(fit.stopdrink)) 
+exp(confint(fit.stopdrink))
+
+# Modelling (missing = category)
+dadosoral <- dadosoral %>%
+  mutate(
+    stop_drink1 = case_when(
+      is.na(stop_drink) ~ "missing",
+      TRUE ~ as.character(stop_drink)),
+    stop_drink1 = factor(stop_drink1, levels = c(levels(stop_drink), "missing")))
+
+fit.stop_drink1 <- glm(Oralscc ~ stop_drink1, family = binomial(logit), data = dadosoral)
+summary(fit.stop_drink1) 
+confint(fit.stop_drink1)  
+
+exp(coef(fit.stop_drink1)) 
+exp(confint(fit.stop_drink1))
+
+# Time since stop drinking
+chisq.test(table(dadosoral$Oralscc, dadosoral$time_drink), correct = TRUE) # < 2.2e-16
+sum(is.na(dadosoral$time_drink)) # 2381 missing
+
+fit.timedrink <- glm(Oralscc ~ time_drink, family = binomial(logit), data = dadosoral)
+summary(fit.timedrink) 
+confint(fit.timedrink)  
+
+exp(coef(fit.timedrink)) 
+exp(confint(fit.timedrink))
+
+# Modelling (missing = category)
+dadosoral <- dadosoral %>%
+  mutate(
+    time_drink1 = case_when(
+      is.na(time_drink) ~ "missing",
+      TRUE ~ as.character(time_drink)),
+    time_drink1 = factor(time_drink1, levels = c(levels(time_drink), "missing")))
+
+fit.timedrink1 <- glm(Oralscc ~ time_drink1, family = binomial(logit), data = dadosoral)
+summary(fit.timedrink1) 
+confint(fit.timedrink1)  
+
+exp(coef(fit.timedrink1)) 
+exp(confint(fit.timedrink1))
+
+# Multiple analysis (Oral Cavity) ----
+
+dadosoral_log <- dadosoral %>%
+filter(!is.na(stop_smok) & !is.na(time_smok)
+       & !is.na(sex) & !is.na(start_smok)
+       & !is.na(start_drink))
+
+# Step 1
+mod.1 <- glm(Oralscc ~ tabpack1, family = binomial(logit), data = dadosoral_log)
+summary(mod.1)
+exp(coef(mod.1))
+exp(confint(mod.1))
+
+# Step 2
+mod.2 <- glm(Oralscc ~ tabpack1 + drink_day_cat1, family = binomial(logit), data = dadosoral_log)
+summary(mod.2)
+anova(mod.1, mod.2, test = "Chi") 
+exp(coef(mod.2))
+exp(confint(mod.2))
+
+exp(coef(mod.1))
+exp(coef(mod.2))
+
+# Step 3
+mod.3 <- glm(Oralscc ~ tabpack1 + drink_day_cat1 + stop_smok1, 
+             family = binomial(logit), data = dadosoral_log)
+summary(mod.3)
+anova(mod.2, mod.3, test = "Chi") 
+exp(coef(mod.3))
+exp(confint(mod.3))
+
+exp(coef(mod.2))
+exp(coef(mod.3))
+
+# Step 4
+mod.4 <- glm(Oralscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1, 
+             family = binomial(logit), data = dadosoral_log)
+summary(mod.4)
+anova(mod.3, mod.4, test = "Chi") 
+exp(coef(mod.4))
+exp(confint(mod.4))
+
+exp(coef(mod.3))
+exp(coef(mod.4))
+
+# Step 5
+mod.5 <- glm(Oralscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+             + race_cat, 
+             family = binomial(logit), data = dadosoral_log)
+summary(mod.5)
+anova(mod.4, mod.5, test = "Chi") 
+exp(coef(mod.5))
+exp(confint(mod.5))
+
+exp(coef(mod.4))
+exp(coef(mod.5))
+
+# Step 6
+mod.6 <- glm(Oralscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+             + race_cat + drinking_status1, 
+             family = binomial(logit), data = dadosoral_log)
+summary(mod.6)
+anova(mod.5, mod.6, test = "Chi") 
+exp(coef(mod.6))
+exp(confint(mod.6))
+
+exp(coef(mod.5))
+exp(coef(mod.6))
+
+
+# Step 7
+mod.7 <- glm(Oralscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+             + race_cat + stop_drink1, 
+             family = binomial(logit), data = dadosoral_log)
+summary(mod.7)
+anova(mod.5, mod.7, test = "Chi") 
+exp(coef(mod.7))
+exp(confint(mod.7))
+
+exp(coef(mod.5))
+exp(coef(mod.7))
+
+# Step 8
+mod.8 <- glm(Oralscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+             + race_cat + stop_drink1 + edu_cat1, 
+             family = binomial(logit), data = dadosoral_log)
+summary(mod.8)
+anova(mod.7, mod.8, test = "Chi") 
+exp(coef(mod.8))
+exp(confint(mod.8))
+
+exp(coef(mod.7))
+exp(coef(mod.8))
+
+# Step 9
+mod.9 <- glm(Oralscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+             + race_cat + edu_cat1, 
+             family = binomial(logit), data = dadosoral_log)
+summary(mod.9)
+anova(mod.9, mod.8, test = "Chi") 
+exp(coef(mod.8))
+exp(confint(mod.8))
+
+exp(coef(mod.8))
+exp(coef(mod.9))
+
+# Step 10
+mod.10 <- glm(Oralscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+             + race_cat + stop_drink1 + edu_cat1 + start_smok, 
+             family = binomial(logit), data = dadosoral_log)
+summary(mod.10)
+anova(mod.9, mod.10, test = "Chi") 
+exp(coef(mod.10))
+exp(confint(mod.10))
+
+exp(coef(mod.9))
+exp(coef(mod.10))
+
+# Step 11
+mod.11 <- glm(Oralscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+              + race_cat + stop_drink1 + edu_cat1 + num_fam_tobcancerb1, 
+              family = binomial(logit), data = dadosoral_log)
+summary(mod.11)
+anova(mod.9, mod.11, test = "Chi") 
+exp(coef(mod.11))
+exp(confint(mod.11))
+
+exp(coef(mod.9))
+exp(coef(mod.11))
+
+# Step 12
+mod.12 <- glm(Oralscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+              + race_cat + stop_drink1 + edu_cat1 + start_drink, 
+              family = binomial(logit), data = dadosoral_log)
+summary(mod.12)
+anova(mod.9, mod.12, test = "Chi") 
+exp(coef(mod.12))
+exp(confint(mod.12))
+
+exp(coef(mod.9))
+exp(coef(mod.12))
+
+# Step 13
+mod.13 <- glm(Oralscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+              + race_cat + stop_drink1 + edu_cat1 + start_drink
+              + age_cat, 
+              family = binomial(logit), data = dadosoral_log)
+summary(mod.13)
+anova(mod.12, mod.13, test = "Chi") 
+exp(coef(mod.13))
+exp(confint(mod.13))
+
+exp(coef(mod.12))
+exp(coef(mod.13))
+
+# Step 14
+mod.14 <- glm(Oralscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+              + race_cat + stop_drink1 + edu_cat1 + age_cat, 
+              family = binomial(logit), data = dadosoral_log)
+summary(mod.14)
+anova(mod.13, mod.14, test = "Chi") 
+exp(coef(mod.14))
+exp(confint(mod.14))
+
+exp(coef(mod.13))
+exp(coef(mod.14))
+
+# Step 15
+mod.15 <- glm(Oralscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+              + race_cat + stop_drink1 + edu_cat1 + start_drink
+              + age_cat + sex, 
+              family = binomial(logit), data = dadosoral_log)
+summary(mod.15)
+anova(mod.13, mod.15, test = "Chi") 
+exp(coef(mod.15))
+exp(confint(mod.15))
+
+exp(coef(mod.13))
+exp(coef(mod.15))
+
+# Step 16
+mod.16 <- glm(Oralscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+              + race_cat + stop_drink1 + edu_cat1 + start_drink
+              + age_cat + sex + time_drink1, 
+              family = binomial(logit), data = dadosoral_log)
+summary(mod.16)
+anova(mod.15, mod.16, test = "Chi") 
+exp(coef(mod.16))
+exp(confint(mod.16))
+
+exp(coef(mod.15))
+exp(coef(mod.16))
+
+# Step 17
+mod.17 <- glm(Oralscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+              + race_cat + edu_cat1 + start_drink
+              + age_cat + sex, family = binomial(logit), data = dadosoral_log)
+summary(mod.17)
+anova(mod.15, mod.17, test = "Chi") 
+exp(coef(mod.17))
+exp(confint(mod.17))
+
+exp(coef(mod.15))
+exp(coef(mod.17))
+
+# Heterogenity (Oral Cavity) ----
+dadosoral_log$study <- as.factor(dadosoral_log$study)
+table(dadosoral$study)
+table_het <- table(dadosoral$study, dadosoral$Oralscc)
+chisq.test(table_het, correct = TRUE)
+
+mod.17 <- glm(Oralscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+              + race_cat + edu_cat1 + start_drink
+              + age_cat + sex, family = binomial(logit), data = dadosoral_log)
+
+mod.17_study <- glm(Oralscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+              + race_cat + edu_cat1 + start_drink
+              + age_cat + sex + study, family = binomial(logit), data = dadosoral_log)
+# Study centers as adjusted variable
+
+mod.17_fix <- glm(Oralscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+                    + race_cat + edu_cat1 + start_drink
+                    + age_cat + sex + factor(study), family = binomial(logit), data = dadosoral_log)
+#Fixed effect for study centers
+
+summary(mod.17_fix)
+summary(mod.17_study)
+anova(mod.17, mod.17_fix, test = "Chi")
+anova(mod.17, mod.17_study, test = "Chi") 
+exp(coef(mod.17_fix))
+exp(confint(mod.17_fix))
+exp(coef(mod.17_study))
+exp(confint(mod.17_study))
+
+exp(coef(mod.17))
+exp(coef(mod.17_fix))
+exp(coef(mod.17_study))
+
+# Hosmer–Lemeshow test - fit model (Oral Cavity) ----
+library (ResourceSelection)
+
+test.hoslem17 <- hoslem.test(mod.17$y, fitted(mod.17))
+test.hoslem17
+test.hoslem17$observed          
+test.hoslem17$expected          
+
+test.hoslem17fix <- hoslem.test(mod.17_fix$y, fitted(mod.17_fix))
+test.hoslem17fix
+test.hoslem17fix$observed          
+test.hoslem17fix$expected          
+
+# Logistic regression ----
+library(MASS)
+library (ResourceSelection)
+
+# Univariate (simple) analysis (Oropharynx) ----
+
+table(dadosoropharynx$Oropharynxscc)
+dadosoropharynx <- dadosoropharynx %>%
+  mutate(Oropharynxscc = case_when(
+    Oropharynxscc == 2 ~ 0,         # control as reference
+    TRUE ~ Oropharynxscc))
+
+# Sex
+chisq.test(table(dadosoropharynx$Oropharynxscc, dadosoropharynx$sex), correct = TRUE) # 0.044
+sum(is.na(dadosoropharynx$sex))  # 7 missing
+
+fit.sex <- glm(Oropharynxscc ~ sex, family = binomial(logit), data = dadosoropharynx)
+summary(fit.sex) 
+confint(fit.sex)  
+
+exp(coef(fit.sex)) 
+exp(confint(fit.sex)) 
+
+# Age
+chisq.test(table(dadosoropharynx$Oropharynxscc, dadosoropharynx$age_cat), correct = TRUE) # 0.0006701
+sum(is.na(dadosoropharynx$age_cat))  # 0 missing
+
+fit.age <- glm(Oropharynxscc ~ age_cat, family = binomial(logit), data = dadosoropharynx)
+summary(fit.age) 
+confint(fit.age)  
+
+exp(coef(fit.age)) 
+exp(confint(fit.age)) 
+
+# Race
+chisq.test(table(dadosoropharynx$Oropharynxscc, dadosoropharynx$race_cat), correct = TRUE) # 0.06456
+sum(is.na(dadosoropharynx$race_cat)) # 0 missing
+
+fit.race <- glm(Oropharynxscc ~ race_cat, family = binomial(logit), data = dadosoropharynx)
+summary(fit.race) 
+confint(fit.race)  
+
+exp(coef(fit.race)) 
+exp(confint(fit.race))
+
+# Education
+chisq.test(table(dadosoropharynx$Oropharynxscc, dadosoropharynx$edu_cat), correct = TRUE) # 0.00302
+sum(is.na(dadosoropharynx$edu_cat)) # 95 missing
+
+fit.edu <- glm(Oropharynxscc ~ edu_cat, family = binomial(logit), data = dadosoropharynx)
+summary(fit.edu) 
+confint(fit.edu)  
+
+exp(coef(fit.edu)) 
+exp(confint(fit.edu))
+
+# Modelling (missing = category)
+dadosoropharynx <- dadosoropharynx %>%
+  mutate(edu_cat1 = case_when(
+    is.na(edu_cat) ~ "missing",
+    TRUE ~ edu_cat
+  ))
+
+fit.edu1 <- glm(Oropharynxscc ~ edu_cat1, family = binomial(logit), data = dadosoropharynx)
+summary(fit.edu1) 
+confint(fit.edu1)  
+
+exp(coef(fit.edu1)) 
+exp(confint(fit.edu1))
+
+# Income
+chisq.test(table(dadosoropharynx$Oropharynxscc, dadosoropharynx$inc_cat), correct = TRUE) #  0.7425
+sum(is.na(dadosoropharynx$inc_cat)) # 4625 missing (!)
+
+fit.inc <- glm(Oropharynxscc ~ inc_cat, family = binomial(logit), data = dadosoropharynx)
+summary(fit.inc) 
+confint(fit.inc)  
+
+exp(coef(fit.inc)) 
+exp(confint(fit.inc))
+
+# Family history
+chisq.test(table(dadosoropharynx$Oropharynxscc, dadosoropharynx$num_fam_tobcancerb), correct = TRUE) # 0.010
+sum(is.na(dadosoropharynx$num_fam_tobcancerb)) # 1986 missing (!)
+
+fit.hist <- glm(Oropharynxscc ~ num_fam_tobcancerb, family = binomial(logit), data = dadosoropharynx)
+summary(fit.hist) 
+confint(fit.hist)  
+
+exp(coef(fit.hist)) 
+exp(confint(fit.hist))
+
+# Modelling (missing = category)
+dadosoropharynx <- dadosoropharynx %>%
+  mutate(num_fam_tobcancerb1 = case_when(
+    is.na(num_fam_tobcancerb) ~ "missing",
+    TRUE ~ as.character(num_fam_tobcancerb)
+  ))
+
+fit.hist1 <- glm(Oropharynxscc ~ num_fam_tobcancerb1, family = binomial(logit), data = dadosoropharynx)
+summary(fit.hist1) 
+confint(fit.hist1)  
+
+exp(coef(fit.hist1)) 
+exp(confint(fit.hist1))
+
+# Tobacco pack years
+chisq.test(table(dadosoropharynx$Oropharynxscc, dadosoropharynx$tabpack), correct = TRUE) # < 2.2e-16
+sum(is.na(dadosoropharynx$tabpack)) # 92 missing
+
+fit.pack <- glm(Oropharynxscc ~ tabpack, family = binomial(logit), data = dadosoropharynx)
+summary(fit.pack) 
+confint(fit.pack)  
+
+exp(coef(fit.pack)) 
+exp(confint(fit.pack))
+
+# Modelling (missing = category)
+dadosoropharynx <- dadosoropharynx %>%
+  mutate(
+    tabpack1 = case_when(
+      is.na(tabpack) ~ "missing",
+      TRUE ~ as.character(tabpack)),
+    tabpack1 = factor(tabpack1, levels = c(levels(tabpack), "missing")))
+
+fit.pack1 <- glm(Oropharynxscc ~ tabpack1, family = binomial(logit), data = dadosoropharynx)
+summary(fit.pack1) 
+confint(fit.pack1)  
+
+exp(coef(fit.pack1)) 
+exp(confint(fit.pack1))
+
+# Age start smoking
+chisq.test(table(dadosoropharynx$Oropharynxscc, dadosoropharynx$start_smok), correct = TRUE) # 8.693e-06
+sum(is.na(dadosoropharynx$start_smok)) # 34 missing
+
+fit.startsmok <- glm(Oropharynxscc ~ start_smok, family = binomial(logit), data = dadosoropharynx)
+summary(fit.startsmok) 
+confint(fit.startsmok)  
+
+exp(coef(fit.startsmok)) 
+exp(confint(fit.startsmok))
+
+# Modelling (missing = category)
+dadosoropharynx <- dadosoropharynx %>%
+  mutate(
+    startsmok1 = case_when(
+      is.na(start_smok) ~ "missing",
+      TRUE ~ as.character(start_smok)),
+    startsmok1 = factor(startsmok1, levels = c(levels(start_smok), "missing")))
+
+fit.startsmok1 <- glm(Oropharynxscc ~ startsmok1, family = binomial(logit), data = dadosoropharynx)
+summary(fit.startsmok1) 
+confint(fit.startsmok1)  
+
+exp(coef(fit.startsmok1)) 
+exp(confint(fit.startsmok1))
+
+# Age stop smoking
+chisq.test(table(dadosoropharynx$Oropharynxscc, dadosoropharynx$stop_smok), correct = TRUE) # < 2.2e-16
+sum(is.na(dadosoropharynx$stop_smok)) # 7 missing
+
+fit.stopsmok <- glm(Oropharynxscc ~ stop_smok, family = binomial(logit), data = dadosoropharynx)
+summary(fit.stopsmok) 
+confint(fit.stopsmok)  
+
+exp(coef(fit.stopsmok)) 
+exp(confint(fit.stopsmok))
+
+# Modelling (missing = category)
+dadosoropharynx <- dadosoropharynx %>%
+  mutate(
+    stop_smok1 = case_when(
+      is.na(stop_smok) ~ "missing",
+      TRUE ~ as.character(stop_smok)),
+    stop_smok1 = factor(stop_smok1, levels = c(levels(stop_smok), "missing")))
+
+fit.stop_smok1 <- glm(Oropharynxscc ~ stop_smok1, family = binomial(logit), data = dadosoropharynx)
+summary(fit.stop_smok1) 
+confint(fit.stop_smok1)  
+
+exp(coef(fit.stop_smok1)) 
+exp(confint(fit.stop_smok1))
+
+# Time since stop smoking
+chisq.test(table(dadosoropharynx$Oropharynxscc, dadosoropharynx$time_smok), correct = TRUE) # < 2.2e-16
+sum(is.na(dadosoropharynx$time_smok)) # 19 missing
+
+fit.timesmok <- glm(Oropharynxscc ~ time_smok, family = binomial(logit), data = dadosoropharynx)
+summary(fit.timesmok) 
+confint(fit.timesmok)  
+
+exp(coef(fit.timesmok)) 
+exp(confint(fit.timesmok))
+
+# Modelling (missing = category)
+dadosoropharynx <- dadosoropharynx %>%
+  mutate(
+    time_smok1 = case_when(
+      is.na(time_smok) ~ "missing",
+      TRUE ~ as.character(time_smok)),
+    time_smok1 = factor(time_smok1, levels = c(levels(time_smok), "missing")))
+
+fit.time_smok1 <- glm(Oropharynxscc ~ time_smok1, family = binomial(logit), data = dadosoropharynx)
+summary(fit.time_smok1) 
+confint(fit.time_smok1)  
+
+exp(coef(fit.time_smok1)) 
+exp(confint(fit.time_smok1))
+
+# Drinking status
+dadosoropharynx$drinking_status <- as.factor(dadosoropharynx$drinking_status)
+chisq.test(table(dadosoropharynx$Oropharynxscc, dadosoropharynx$drinking_status), correct = TRUE) # < 2.2e-16
+sum(is.na(dadosoropharynx$drinking_status))  # 940 missing
+
+fit.drinkstatus <- glm(Oropharynxscc ~ drinking_status, family = binomial(logit), data = dadosoropharynx)
+summary(fit.drinkstatus) 
+confint(fit.drinkstatus)  
+
+exp(coef(fit.drinkstatus)) 
+exp(confint(fit.drinkstatus))
+
+# Modelling (missing = category)
+dadosoropharynx <- dadosoropharynx %>%
+  mutate(
+    drinking_status1 = case_when(
+      is.na(drinking_status) ~ "missing",
+      TRUE ~ as.character(drinking_status)),
+    drinking_status1 = factor(drinking_status1, levels = c(levels(drinking_status), "missing")))
+
+fit.drinking_status1 <- glm(Oropharynxscc ~ drinking_status1, family = binomial(logit), data = dadosoropharynx)
+summary(fit.drinking_status1) 
+confint(fit.drinking_status1)  
+
+exp(coef(fit.drinking_status1)) 
+exp(confint(fit.drinking_status1))
+
+# Number drinks day
+chisq.test(table(dadosoropharynx$Oropharynxscc, dadosoropharynx$drink_day_cat), correct = TRUE) # < 2.2e-16
+sum(is.na(dadosoropharynx$drink_day_cat))  # 121 missing
+
+fit.drinkday <- glm(Oropharynxscc ~ drink_day_cat, family = binomial(logit), data = dadosoropharynx)
+summary(fit.drinkday) 
+confint(fit.drinkday)  
+
+exp(coef(fit.drinkday)) 
+exp(confint(fit.drinkday))
+
+# Modelling (missing = category)
+dadosoropharynx <- dadosoropharynx %>%
+  mutate(
+    drink_day_cat1 = case_when(
+      is.na(drink_day_cat) ~ "missing",
+      TRUE ~ as.character(drink_day_cat)),
+    drink_day_cat1 = factor(drink_day_cat1, levels = c(levels(drink_day_cat), "missing")))
+
+fit.drink_day_cat1 <- glm(Oropharynxscc ~ drink_day_cat1, family = binomial(logit), data = dadosoropharynx)
+summary(fit.drink_day_cat1) 
+confint(fit.drink_day_cat1)  
+
+exp(coef(fit.drink_day_cat1)) 
+exp(confint(fit.drink_day_cat1))
+
+# Age start drinking
+chisq.test(table(dadosoropharynx$Oropharynxscc, dadosoropharynx$start_drink), correct = TRUE) #  4.307e-10
+sum(is.na(dadosoropharynx$start_drink)) # 27 missing
+
+fit.startdrink <- glm(Oropharynxscc ~ start_drink, family = binomial(logit), data = dadosoropharynx)
+summary(fit.startdrink) 
+confint(fit.startdrink)  
+
+exp(coef(fit.startdrink)) 
+exp(confint(fit.startdrink))
+
+# Modelling (missing = category)
+dadosoropharynx <- dadosoropharynx %>%
+  mutate(
+    start_drink1 = case_when(
+      is.na(start_drink) ~ "missing",
+      TRUE ~ as.character(start_drink)),
+    start_drink1 = factor(start_drink1, levels = c(levels(start_drink), "missing")))
+
+fit.start_drink1 <- glm(Oropharynxscc ~ start_drink1, family = binomial(logit), data = dadosoropharynx)
+summary(fit.start_drink1) 
+confint(fit.start_drink1)  
+
+exp(coef(fit.start_drink1)) 
+exp(confint(fit.start_drink1))
+
+# Age stop drinking
+chisq.test(table(dadosoropharynx$Oropharynxscc, dadosoropharynx$stop_drink), correct = TRUE) # < 1.204e-15
+sum(is.na(dadosoropharynx$stop_drink)) # 877 missing
+
+fit.stopdrink <- glm(Oropharynxscc ~ stop_drink, family = binomial(logit), data = dadosoropharynx)
+summary(fit.stopdrink) 
+confint(fit.stopdrink)  
+
+exp(coef(fit.stopdrink)) 
+exp(confint(fit.stopdrink))
+
+# Modelling (missing = category)
+dadosoropharynx <- dadosoropharynx %>%
+  mutate(
+    stop_drink1 = case_when(
+      is.na(stop_drink) ~ "missing",
+      TRUE ~ as.character(stop_drink)),
+    stop_drink1 = factor(stop_drink1, levels = c(levels(stop_drink), "missing")))
+
+fit.stop_drink1 <- glm(Oropharynxscc ~ stop_drink1, family = binomial(logit), data = dadosoropharynx)
+summary(fit.stop_drink1) 
+confint(fit.stop_drink1)  
+
+exp(coef(fit.stop_drink1)) 
+exp(confint(fit.stop_drink1))
+
+# Time since stop drinking
+chisq.test(table(dadosoropharynx$Oropharynxscc, dadosoropharynx$time_drink), correct = TRUE) # < 2.2e-16
+sum(is.na(dadosoropharynx$time_drink)) # 2440 missing
+
+fit.timedrink <- glm(Oropharynxscc ~ time_drink, family = binomial(logit), data = dadosoropharynx)
+summary(fit.timedrink) 
+confint(fit.timedrink)  
+
+exp(coef(fit.timedrink)) 
+exp(confint(fit.timedrink))
+
+# Modelling (missing = category)
+dadosoropharynx <- dadosoropharynx %>%
+  mutate(
+    time_drink1 = case_when(
+      is.na(time_drink) ~ "missing",
+      TRUE ~ as.character(time_drink)),
+    time_drink1 = factor(time_drink1, levels = c(levels(time_drink), "missing")))
+
+fit.timedrink1 <- glm(Oropharynxscc ~ time_drink1, family = binomial(logit), data = dadosoropharynx)
+summary(fit.timedrink1) 
+confint(fit.timedrink1)  
+
+exp(coef(fit.timedrink1)) 
+exp(confint(fit.timedrink1))
+
+# Multiple analysis (Oropharynx - stepwise according p-value OPC) ----
+
+dadosoropharynx_log <- dadosoropharynx %>%
+  filter(!is.na(stop_smok) & !is.na(time_smok)
+         & !is.na(sex) & !is.na(start_smok)
+         & !is.na(start_drink))
+
+# Step 1
+mod.1 <- glm(Oropharynxscc ~ tabpack1, family = binomial(logit), data = dadosoropharynx_log)
+summary(mod.1)
+exp(coef(mod.1))
+exp(confint(mod.1))
+
+# Step 2
+mod.2 <- glm(Oropharynxscc ~ tabpack1 + drink_day_cat1, family = binomial(logit), data = dadosoropharynx_log)
+summary(mod.2)
+anova(mod.1, mod.2, test = "Chi") 
+exp(coef(mod.2))
+exp(confint(mod.2))
+
+exp(coef(mod.1))
+exp(coef(mod.2))
+
+# Step 3
+mod.3 <- glm(Oropharynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1, 
+             family = binomial(logit), data = dadosoropharynx_log)
+summary(mod.3)
+anova(mod.2, mod.3, test = "Chi") 
+exp(coef(mod.3))
+exp(confint(mod.3))
+
+exp(coef(mod.2))
+exp(coef(mod.3))
+
+# Step 4
+mod.4 <- glm(Oropharynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + drinking_status1, 
+             family = binomial(logit), data = dadosoropharynx_log)
+summary(mod.4)
+anova(mod.3, mod.4, test = "Chi") 
+exp(coef(mod.4))
+exp(confint(mod.4))
+
+exp(coef(mod.3))
+exp(coef(mod.4))
+
+# Step 5
+mod.5 <- glm(Oropharynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1, 
+             family = binomial(logit), data = dadosoropharynx_log)
+summary(mod.5)
+anova(mod.3, mod.5, test = "Chi") 
+exp(coef(mod.5))
+exp(confint(mod.5))
+
+exp(coef(mod.3))
+exp(coef(mod.5))
+
+# Step 6
+mod.6 <- glm(Oropharynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+             + stop_drink1, 
+             family = binomial(logit), data = dadosoropharynx_log)
+summary(mod.6)
+anova(mod.5, mod.6, test = "Chi") 
+exp(coef(mod.6))
+exp(confint(mod.6))
+
+exp(coef(mod.5))
+exp(coef(mod.6))
+
+
+# Step 7
+mod.7 <- glm(Oropharynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+             + stop_drink1 + start_drink, 
+             family = binomial(logit), data = dadosoropharynx_log)
+summary(mod.7)
+anova(mod.6, mod.7, test = "Chi") 
+exp(coef(mod.7))
+exp(confint(mod.7))
+
+exp(coef(mod.6))
+exp(coef(mod.7))
+
+# Step 8
+mod.8 <- glm(Oropharynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+            + start_drink, 
+             family = binomial(logit), data = dadosoropharynx_log)
+summary(mod.8)
+anova(mod.7, mod.8, test = "Chi") 
+anova(mod.6, mod.8, test = "Chi") 
+exp(coef(mod.8))
+exp(confint(mod.8))
+
+exp(coef(mod.6))
+exp(coef(mod.7))
+exp(coef(mod.8))
+
+# Step 9
+mod.9 <- glm(Oropharynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+             + stop_drink1 + start_drink + edu_cat1, 
+             family = binomial(logit), data = dadosoropharynx_log)
+summary(mod.9)
+anova(mod.9, mod.7, test = "Chi") 
+exp(coef(mod.9))
+exp(confint(mod.9))
+
+exp(coef(mod.7))
+exp(coef(mod.9))
+
+# Step 10
+mod.10 <- glm(Oropharynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+             + stop_drink1 + start_drink + edu_cat1 + start_smok, 
+             family = binomial(logit), data = dadosoropharynx_log)
+summary(mod.10)
+anova(mod.9, mod.10, test = "Chi") 
+exp(coef(mod.10))
+exp(confint(mod.10))
+
+exp(coef(mod.9))
+exp(coef(mod.10))
+
+# Step 11
+mod.11 <- glm(Oropharynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+              + stop_drink1 + start_drink + edu_cat1 + num_fam_tobcancerb1, 
+              family = binomial(logit), data = dadosoropharynx_log)
+summary(mod.11)
+anova(mod.9, mod.11, test = "Chi") 
+exp(coef(mod.11))
+exp(confint(mod.11))
+
+exp(coef(mod.9))
+exp(coef(mod.11))
+
+# Step 12
+mod.12 <- glm(Oropharynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+              + stop_drink1 + start_drink + edu_cat1 + race_cat, 
+              family = binomial(logit), data = dadosoropharynx_log)
+summary(mod.12)
+anova(mod.9, mod.12, test = "Chi") 
+exp(coef(mod.12))
+exp(confint(mod.12))
+
+exp(coef(mod.9))
+exp(coef(mod.12))
+
+# Step 13
+mod.13 <- glm(Oropharynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+              + stop_drink1 + start_drink + edu_cat1 + race_cat + age_cat, 
+              family = binomial(logit), data = dadosoropharynx_log)
+summary(mod.13)
+anova(mod.12, mod.13, test = "Chi") 
+exp(coef(mod.13))
+exp(confint(mod.13))
+
+exp(coef(mod.12))
+exp(coef(mod.13))
+
+# Step 14
+mod.14 <- glm(Oropharynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+              + stop_drink1 + start_drink + edu_cat1 + race_cat + age_cat + sex, 
+              family = binomial(logit), data = dadosoropharynx_log)
+summary(mod.14)
+anova(mod.13, mod.14, test = "Chi") 
+exp(coef(mod.14))
+exp(confint(mod.14))
+
+exp(coef(mod.13))
+exp(coef(mod.14))
+
+# Step 15
+mod.15 <- glm(Oropharynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+              + start_drink + edu_cat1 + race_cat + age_cat + sex, 
+              family = binomial(logit), data = dadosoropharynx_log)
+summary(mod.15)
+anova(mod.13, mod.15, test = "Chi") 
+exp(coef(mod.15))
+exp(confint(mod.15))
+
+exp(coef(mod.13))
+exp(coef(mod.15))
+
+# Heterogenity (Oropharynx) ----
+dadosoropharynx_log$study <- as.factor(dadosoropharynx_log$study)
+table(dadosoropharynx$study)
+table_het <- table(dadosoropharynx$study, dadosoropharynx$Oropharynxscc)
+chisq.test(table_het, correct = TRUE)
+
+mod.15 <- glm(Oropharynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+              + race_cat + edu_cat1 + start_drink
+              + age_cat + sex, 
+              family = binomial(logit), data = dadosoropharynx_log)
+
+mod.15_study <- glm(Oropharynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+                    + race_cat + edu_cat1 + start_drink
+                    + age_cat + sex + study, 
+                    family = binomial(logit), data = dadosoropharynx_log) # Study centers as adjusted variable
+
+mod.15_fix <- glm(Oropharynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1 +
+                    race_cat + edu_cat1 + start_drink +
+                    age_cat + sex + factor(study),
+                  family = binomial(logit), data = dadosoropharynx_log) #Fixed effect for study centers
+
+summary(mod.15_fix)
+summary(mod.15_study)
+anova(mod.15, mod.15_fix, test = "Chi")
+anova(mod.15, mod.15_study, test = "Chi") 
+exp(coef(mod.15_fix))
+exp(confint(mod.15_fix))
+exp(coef(mod.15_study))
+exp(confint(mod.15_study))
+
+exp(coef(mod.15))
+exp(coef(mod.15_fix))
+exp(coef(mod.15_study))
+
+# Hosmer–Lemeshow test - fit model (Oropharynx) ----
+library (ResourceSelection)
+
+test.hoslem15 <- hoslem.test(mod.15$y, fitted(mod.15))
+test.hoslem15
+test.hoslem15$observed          
+test.hoslem15$expected          
+
+test.hoslem15fix <- hoslem.test(mod.15_fix$y, fitted(mod.15_fix))
+test.hoslem15fix
+test.hoslem15fix$observed          
+test.hoslem15fix$expected   
+# Logistic regression ----
+library(MASS)
+library (ResourceSelection)
+
+# Univariate (simple) analysis (Larynx) ----
+
+table(dadoslarynx$Larynxscc)
+dadoslarynx <- dadoslarynx %>%
+  mutate(Larynxscc = case_when(
+    Larynxscc == 2 ~ 0,         # control as reference
+    TRUE ~ Larynxscc))
+
+# Sex
+chisq.test(table(dadoslarynx$Larynxscc, dadoslarynx$sex), correct = TRUE) # 1.817e-12
+sum(is.na(dadoslarynx$sex))  # 7 missing
+
+fit.sex <- glm(Larynxscc ~ sex, family = binomial(logit), data = dadoslarynx)
+summary(fit.sex) 
+confint(fit.sex)  
+
+exp(coef(fit.sex)) 
+exp(confint(fit.sex)) 
+
+# Age
+chisq.test(table(dadoslarynx$Larynxscc, dadoslarynx$age_cat), correct = TRUE) # < 2.2e-16
+sum(is.na(dadoslarynx$age_cat))  # 0 missing
+
+fit.age <- glm(Larynxscc ~ age_cat, family = binomial(logit), data = dadoslarynx)
+summary(fit.age) 
+confint(fit.age)  
+
+exp(coef(fit.age)) 
+exp(confint(fit.age)) 
+
+# Race
+chisq.test(table(dadoslarynx$Larynxscc, dadoslarynx$race_cat), correct = TRUE) # 3.833e-10
+sum(is.na(dadoslarynx$race_cat)) # 0 missing
+
+fit.race <- glm(Larynxscc ~ race_cat, family = binomial(logit), data = dadoslarynx)
+summary(fit.race) 
+confint(fit.race)  
+
+exp(coef(fit.race)) 
+exp(confint(fit.race))
+
+# Education
+chisq.test(table(dadoslarynx$Larynxscc, dadoslarynx$edu_cat), correct = TRUE) # 1.83e-13
+sum(is.na(dadoslarynx$edu_cat)) # 92 missing
+
+fit.edu <- glm(Larynxscc ~ edu_cat, family = binomial(logit), data = dadoslarynx)
+summary(fit.edu) 
+confint(fit.edu)  
+
+exp(coef(fit.edu)) 
+exp(confint(fit.edu))
+
+# Modelling (missing = category)
+dadoslarynx <- dadoslarynx %>%
+  mutate(edu_cat1 = case_when(
+    is.na(edu_cat) ~ "missing",
+    TRUE ~ edu_cat
+  ))
+
+fit.edu1 <- glm(Larynxscc ~ edu_cat1, family = binomial(logit), data = dadoslarynx)
+summary(fit.edu1) 
+confint(fit.edu1)  
+
+exp(coef(fit.edu1)) 
+exp(confint(fit.edu1))
+
+# Income
+chisq.test(table(dadoslarynx$Larynxscc, dadoslarynx$inc_cat), correct = TRUE) #  1.419e-09
+sum(is.na(dadoslarynx$inc_cat)) # 5014 missing (!)
+
+fit.inc <- glm(Larynxscc ~ inc_cat, family = binomial(logit), data = dadoslarynx)
+summary(fit.inc) 
+confint(fit.inc)  
+
+exp(coef(fit.inc)) 
+exp(confint(fit.inc))
+
+# Family history
+chisq.test(table(dadoslarynx$Larynxscc, dadoslarynx$num_fam_tobcancerb), correct = TRUE) # 0.01395
+sum(is.na(dadoslarynx$num_fam_tobcancerb)) # 1837 missing (!)
+
+fit.hist <- glm(Larynxscc ~ num_fam_tobcancerb, family = binomial(logit), data = dadoslarynx)
+summary(fit.hist) 
+confint(fit.hist)  
+
+exp(coef(fit.hist)) 
+exp(confint(fit.hist))
+
+# Modelling (missing = category)
+dadoslarynx <- dadoslarynx %>%
+  mutate(num_fam_tobcancerb1 = case_when(
+    is.na(num_fam_tobcancerb) ~ "missing",
+    TRUE ~ as.character(num_fam_tobcancerb)
+  ))
+
+fit.hist1 <- glm(Larynxscc ~ num_fam_tobcancerb1, family = binomial(logit), data = dadoslarynx)
+summary(fit.hist1) 
+confint(fit.hist1)  
+
+exp(coef(fit.hist1)) 
+exp(confint(fit.hist1))
+
+# Tobacco pack years
+chisq.test(table(dadoslarynx$Larynxscc, dadoslarynx$tabpack), correct = TRUE) # < 2.2e-16
+sum(is.na(dadoslarynx$tabpack)) # 106 missing
+
+fit.pack <- glm(Larynxscc ~ tabpack, family = binomial(logit), data = dadoslarynx)
+summary(fit.pack) 
+confint(fit.pack)  
+
+exp(coef(fit.pack)) 
+exp(confint(fit.pack))
+
+# Modelling (missing = category)
+dadoslarynx <- dadoslarynx %>%
+  mutate(
+    tabpack1 = case_when(
+      is.na(tabpack) ~ "missing",
+      TRUE ~ as.character(tabpack)),
+    tabpack1 = factor(tabpack1, levels = c(levels(tabpack), "missing")))
+
+fit.pack1 <- glm(Larynxscc ~ tabpack1, family = binomial(logit), data = dadoslarynx)
+summary(fit.pack1) 
+confint(fit.pack1)  
+
+exp(coef(fit.pack1)) 
+exp(confint(fit.pack1))
+
+# Age start smoking
+chisq.test(table(dadoslarynx$Larynxscc, dadoslarynx$start_smok), correct = TRUE) # 0.03252
+sum(is.na(dadoslarynx$start_smok)) # 41 missing
+
+fit.startsmok <- glm(Larynxscc ~ start_smok, family = binomial(logit), data = dadoslarynx)
+summary(fit.startsmok) 
+confint(fit.startsmok)  
+
+exp(coef(fit.startsmok)) 
+exp(confint(fit.startsmok))
+
+# Modelling (missing = category)
+dadoslarynx <- dadoslarynx %>%
+  mutate(
+    startsmok1 = case_when(
+      is.na(start_smok) ~ "missing",
+      TRUE ~ as.character(start_smok)),
+    startsmok1 = factor(startsmok1, levels = c(levels(start_smok), "missing")))
+
+fit.startsmok1 <- glm(Larynxscc ~ startsmok1, family = binomial(logit), data = dadoslarynx)
+summary(fit.startsmok1) 
+confint(fit.startsmok1)  
+
+exp(coef(fit.startsmok1)) 
+exp(confint(fit.startsmok1))
+
+# Age stop smoking
+chisq.test(table(dadoslarynx$Larynxscc, dadoslarynx$stop_smok), correct = TRUE) # < 2.2e-16
+sum(is.na(dadoslarynx$stop_smok)) # 13 missing
+
+fit.stopsmok <- glm(Larynxscc ~ stop_smok, family = binomial(logit), data = dadoslarynx)
+summary(fit.stopsmok) 
+confint(fit.stopsmok)  
+
+exp(coef(fit.stopsmok)) 
+exp(confint(fit.stopsmok))
+
+# Modelling (missing = category)
+dadoslarynx <- dadoslarynx %>%
+  mutate(
+    stop_smok1 = case_when(
+      is.na(stop_smok) ~ "missing",
+      TRUE ~ as.character(stop_smok)),
+    stop_smok1 = factor(stop_smok1, levels = c(levels(stop_smok), "missing")))
+
+fit.stop_smok1 <- glm(Larynxscc ~ stop_smok1, family = binomial(logit), data = dadoslarynx)
+summary(fit.stop_smok1) 
+confint(fit.stop_smok1)  
+
+exp(coef(fit.stop_smok1)) 
+exp(confint(fit.stop_smok1))
+
+# Time since stop smoking
+chisq.test(table(dadoslarynx$Larynxscc, dadoslarynx$time_smok), correct = TRUE) # < 2.2e-16
+sum(is.na(dadoslarynx$time_smok)) # 24 missing
+
+fit.timesmok <- glm(Larynxscc ~ time_smok, family = binomial(logit), data = dadoslarynx)
+summary(fit.timesmok) 
+confint(fit.timesmok)  
+
+exp(coef(fit.timesmok)) 
+exp(confint(fit.timesmok))
+
+# Modelling (missing = category)
+dadoslarynx <- dadoslarynx %>%
+  mutate(
+    time_smok1 = case_when(
+      is.na(time_smok) ~ "missing",
+      TRUE ~ as.character(time_smok)),
+    time_smok1 = factor(time_smok1, levels = c(levels(time_smok), "missing")))
+
+fit.time_smok1 <- glm(Larynxscc ~ time_smok1, family = binomial(logit), data = dadoslarynx)
+summary(fit.time_smok1) 
+confint(fit.time_smok1)  
+
+exp(coef(fit.time_smok1)) 
+exp(confint(fit.time_smok1))
+
+# Drinking status
+dadoslarynx$drinking_status <- as.factor(dadoslarynx$drinking_status)
+chisq.test(table(dadoslarynx$Larynxscc, dadoslarynx$drinking_status), correct = TRUE) # < 2.2e-16
+sum(is.na(dadoslarynx$drinking_status))  # 1511 missing
+
+fit.drinkstatus <- glm(Larynxscc ~ drinking_status, family = binomial(logit), data = dadoslarynx)
+summary(fit.drinkstatus) 
+confint(fit.drinkstatus)  
+
+exp(coef(fit.drinkstatus)) 
+exp(confint(fit.drinkstatus))
+
+# Modelling (missing = category)
+dadoslarynx <- dadoslarynx %>%
+  mutate(
+    drinking_status1 = case_when(
+      is.na(drinking_status) ~ "missing",
+      TRUE ~ as.character(drinking_status)),
+    drinking_status1 = factor(drinking_status1, levels = c(levels(drinking_status), "missing")))
+
+fit.drinking_status1 <- glm(Larynxscc ~ drinking_status1, family = binomial(logit), data = dadoslarynx)
+summary(fit.drinking_status1) 
+confint(fit.drinking_status1)  
+
+exp(coef(fit.drinking_status1)) 
+exp(confint(fit.drinking_status1))
+
+# Number drinks day
+chisq.test(table(dadoslarynx$Larynxscc, dadoslarynx$drink_day_cat), correct = TRUE) # < 2.2e-16
+sum(is.na(dadoslarynx$drink_day_cat))  # 144 missing
+
+fit.drinkday <- glm(Larynxscc ~ drink_day_cat, family = binomial(logit), data = dadoslarynx)
+summary(fit.drinkday) 
+confint(fit.drinkday)  
+
+exp(coef(fit.drinkday)) 
+exp(confint(fit.drinkday))
+
+# Modelling (missing = category)
+dadoslarynx <- dadoslarynx %>%
+  mutate(
+    drink_day_cat1 = case_when(
+      is.na(drink_day_cat) ~ "missing",
+      TRUE ~ as.character(drink_day_cat)),
+    drink_day_cat1 = factor(drink_day_cat1, levels = c(levels(drink_day_cat), "missing")))
+
+fit.drink_day_cat1 <- glm(Larynxscc ~ drink_day_cat1, family = binomial(logit), data = dadoslarynx)
+summary(fit.drink_day_cat1) 
+confint(fit.drink_day_cat1)  
+
+exp(coef(fit.drink_day_cat1)) 
+exp(confint(fit.drink_day_cat1))
+
+# Age start drinking
+chisq.test(table(dadoslarynx$Larynxscc, dadoslarynx$start_drink), correct = TRUE) #  5.127e-05
+sum(is.na(dadoslarynx$start_drink)) # 33 missing
+
+fit.startdrink <- glm(Larynxscc ~ start_drink, family = binomial(logit), data = dadoslarynx)
+summary(fit.startdrink) 
+confint(fit.startdrink)  
+
+exp(coef(fit.startdrink)) 
+exp(confint(fit.startdrink))
+
+# Modelling (missing = category)
+dadoslarynx <- dadoslarynx %>%
+  mutate(
+    start_drink1 = case_when(
+      is.na(start_drink) ~ "missing",
+      TRUE ~ as.character(start_drink)),
+    start_drink1 = factor(start_drink1, levels = c(levels(start_drink), "missing")))
+
+fit.start_drink1 <- glm(Larynxscc ~ start_drink1, family = binomial(logit), data = dadoslarynx)
+summary(fit.start_drink1) 
+confint(fit.start_drink1)  
+
+exp(coef(fit.start_drink1)) 
+exp(confint(fit.start_drink1))
+
+# Age stop drinking
+chisq.test(table(dadoslarynx$Larynxscc, dadoslarynx$stop_drink), correct = TRUE) # < 2.507e-13
+sum(is.na(dadoslarynx$stop_drink)) # 1435 missing
+
+fit.stopdrink <- glm(Larynxscc ~ stop_drink, family = binomial(logit), data = dadoslarynx)
+summary(fit.stopdrink) 
+confint(fit.stopdrink)  
+
+exp(coef(fit.stopdrink)) 
+exp(confint(fit.stopdrink))
+
+# Modelling (missing = category)
+dadoslarynx <- dadoslarynx %>%
+  mutate(
+    stop_drink1 = case_when(
+      is.na(stop_drink) ~ "missing",
+      TRUE ~ as.character(stop_drink)),
+    stop_drink1 = factor(stop_drink1, levels = c(levels(stop_drink), "missing")))
+
+fit.stop_drink1 <- glm(Larynxscc ~ stop_drink1, family = binomial(logit), data = dadoslarynx)
+summary(fit.stop_drink1) 
+confint(fit.stop_drink1)  
+
+exp(coef(fit.stop_drink1)) 
+exp(confint(fit.stop_drink1))
+
+# Time since stop drinking
+chisq.test(table(dadoslarynx$Larynxscc, dadoslarynx$time_drink), correct = TRUE) # < 2.2e-16
+sum(is.na(dadoslarynx$time_drink)) # 2815 missing
+
+fit.timedrink <- glm(Larynxscc ~ time_drink, family = binomial(logit), data = dadoslarynx)
+summary(fit.timedrink) 
+confint(fit.timedrink)  
+
+exp(coef(fit.timedrink)) 
+exp(confint(fit.timedrink))
+
+# Modelling (missing = category)
+dadoslarynx <- dadoslarynx %>%
+  mutate(
+    time_drink1 = case_when(
+      is.na(time_drink) ~ "missing",
+      TRUE ~ as.character(time_drink)),
+    time_drink1 = factor(time_drink1, levels = c(levels(time_drink), "missing")))
+
+fit.timedrink1 <- glm(Larynxscc ~ time_drink1, family = binomial(logit), data = dadoslarynx)
+summary(fit.timedrink1) 
+confint(fit.timedrink1)  
+
+exp(coef(fit.timedrink1)) 
+exp(confint(fit.timedrink1))
+
+# Multiple analysis (Larynx - stepwise according p-value LC) ----
+
+dadoslarynx_log <- dadoslarynx %>%
+  filter(!is.na(stop_smok) & !is.na(time_smok)
+         & !is.na(sex) & !is.na(start_smok)
+         & !is.na(start_drink))
+
+# Step 1
+mod.1 <- glm(Larynxscc ~ tabpack1, family = binomial(logit), data = dadoslarynx_log)
+summary(mod.1)
+exp(coef(mod.1))
+exp(confint(mod.1))
+
+# Step 2
+mod.2 <- glm(Larynxscc ~ tabpack1 + drink_day_cat1, family = binomial(logit), data = dadoslarynx_log)
+summary(mod.2)
+anova(mod.1, mod.2, test = "Chi") 
+exp(coef(mod.2))
+exp(confint(mod.2))
+
+exp(coef(mod.1))
+exp(coef(mod.2))
+
+# Step 3
+mod.3 <- glm(Larynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1, 
+             family = binomial(logit), data = dadoslarynx_log)
+summary(mod.3)
+anova(mod.2, mod.3, test = "Chi") 
+exp(coef(mod.3))
+exp(confint(mod.3))
+
+exp(coef(mod.2))
+exp(coef(mod.3))
+
+# Step 4
+mod.4 <- glm(Larynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1, 
+             family = binomial(logit), data = dadoslarynx_log)
+summary(mod.4)
+anova(mod.3, mod.4, test = "Chi") 
+exp(coef(mod.4))
+exp(confint(mod.4))
+
+exp(coef(mod.3))
+exp(coef(mod.4))
+
+# Step 5
+mod.5 <- glm(Larynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+             + drinking_status1, 
+             family = binomial(logit), data = dadoslarynx_log)
+summary(mod.5)
+anova(mod.4, mod.5, test = "Chi") 
+exp(coef(mod.5))
+exp(confint(mod.5))
+
+exp(coef(mod.4))
+exp(coef(mod.5))
+
+# Step 6
+mod.6 <- glm(Larynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+             + edu_cat1, 
+             family = binomial(logit), data = dadoslarynx_log)
+summary(mod.6)
+anova(mod.4, mod.6, test = "Chi") 
+exp(coef(mod.6))
+exp(confint(mod.6))
+
+exp(coef(mod.4))
+exp(coef(mod.6))
+
+
+# Step 7
+mod.7 <- glm(Larynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+             + edu_cat1 + stop_drink1, 
+             family = binomial(logit), data = dadoslarynx_log)
+summary(mod.7)
+anova(mod.6, mod.7, test = "Chi") 
+exp(coef(mod.7))
+exp(confint(mod.7))
+
+exp(coef(mod.6))
+exp(coef(mod.7))
+
+# Step 8
+mod.8 <- glm(Larynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+             + edu_cat1 + race_cat, 
+             family = binomial(logit), data = dadoslarynx_log)
+summary(mod.8)
+anova(mod.6, mod.8, test = "Chi") 
+exp(coef(mod.8))
+exp(confint(mod.8))
+
+exp(coef(mod.6))
+exp(coef(mod.8))
+
+# Step 9
+mod.9 <- glm(Larynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+             + edu_cat1 + race_cat + num_fam_tobcancerb1, 
+             family = binomial(logit), data = dadoslarynx_log)
+summary(mod.9)
+anova(mod.9, mod.8, test = "Chi") 
+exp(coef(mod.9))
+exp(confint(mod.9))
+
+exp(coef(mod.7))
+exp(coef(mod.9))
+
+# Step 10
+mod.10 <- glm(Larynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+             + edu_cat1 + race_cat + start_smok, 
+             family = binomial(logit), data = dadoslarynx_log)
+summary(mod.10)
+anova(mod.8, mod.10, test = "Chi") 
+exp(coef(mod.10))
+exp(confint(mod.10))
+
+exp(coef(mod.8))
+exp(coef(mod.10))
+
+# Step 11
+mod.11 <- glm(Larynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+              + edu_cat1 + race_cat + start_drink, 
+              family = binomial(logit), data = dadoslarynx_log)
+summary(mod.11)
+anova(mod.8, mod.11, test = "Chi") 
+exp(coef(mod.11))
+exp(confint(mod.11))
+
+exp(coef(mod.8))
+exp(coef(mod.11))
+
+# Step 12
+mod.12 <- glm(Larynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+              + edu_cat1 + race_cat + age_cat, 
+              family = binomial(logit), data = dadoslarynx_log)
+summary(mod.12)
+anova(mod.8, mod.12, test = "Chi") 
+exp(coef(mod.12))
+exp(confint(mod.12))
+
+exp(coef(mod.8))
+exp(coef(mod.12))
+
+# Step 13
+mod.13 <- glm(Larynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+              + edu_cat1 + race_cat + age_cat + sex, 
+              family = binomial(logit), data = dadoslarynx_log)
+summary(mod.13)
+anova(mod.12, mod.13, test = "Chi") 
+exp(coef(mod.13))
+exp(confint(mod.13))
+
+exp(coef(mod.12))
+exp(coef(mod.13))
+
+# Step 14
+mod.14 <- glm(Larynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+              + edu_cat1 + race_cat + age_cat + sex + start_drink, 
+              family = binomial(logit), data = dadoslarynx_log)
+summary(mod.14)
+anova(mod.13, mod.14, test = "Chi") 
+exp(coef(mod.14))
+exp(confint(mod.14))
+
+exp(coef(mod.13))
+exp(coef(mod.14))
+
+# Heterogenity (Larynx) ----
+dadoslarynx_log$study <- as.factor(dadoslarynx_log$study)
+table(dadoslarynx$study)
+table_het <- table(dadoslarynx$study, dadoslarynx$Larynxscc)
+chisq.test(table_het, correct = TRUE)
+
+mod.14 <- glm(Larynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+              + edu_cat1 + race_cat + age_cat + sex + start_drink, 
+              family = binomial(logit), data = dadoslarynx_log)
+
+mod.14_study <- glm(Larynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+              + edu_cat1 + race_cat + age_cat + sex + start_drink + study, 
+              family = binomial(logit), data = dadoslarynx_log) # Study centers as adjusted variable
+
+mod.14_fix <- glm(Larynxscc ~ tabpack1 + drink_day_cat1 + stop_smok1 + time_smok1
+              + edu_cat1 + race_cat + age_cat + sex + start_drink + factor(study), 
+              family = binomial(logit), data = dadoslarynx_log) # Fixed effect for study centers
+
+
+summary(mod.14_fix)
+summary(mod.14_study)
+anova(mod.14, mod.14_fix, test = "Chi")
+anova(mod.14, mod.14_study, test = "Chi") 
+exp(coef(mod.14_fix))
+exp(confint(mod.14_fix))
+exp(coef(mod.14_study))
+exp(confint(mod.14_study))
+
+exp(coef(mod.14))
+exp(coef(mod.14_fix))
+exp(coef(mod.14_study))
+
+# Hosmer–Lemeshow test - fit model (Larynx) ----
+library (ResourceSelection)
+
+test.hoslem14 <- hoslem.test(mod.14$y, fitted(mod.14))
+test.hoslem14
+test.hoslem14$observed          
+test.hoslem14$expected          
+
+test.hoslem14fix <- hoslem.test(mod.14_fix$y, fitted(mod.14_fix))
+test.hoslem14fix
+test.hoslem14fix$observed          
+test.hoslem14fix$expected   
+# Create country variable and data by subtypes and country ----
+table(dados$studyname)
+library(dplyr)
+
+dados <- dados %>%
+  mutate(centers1 = case_when(
+    studyname %in% c("Aviano", "Italy Multicenter",
+                     "Milan (1984-1989)") ~ "Italy",
+    studyname == "Centraleurope" ~ "Central Europe",
+    studyname == "France multi (2001-2007)" ~ "France",
+    studyname == "Germany-Heidelberg" ~ "Germany",
+    studyname %in% c("Los Angeles", "North Carolina (2002-2006)",
+                     "Seattle (1985-1995)") ~ "United States",
+    studyname == "SaoPaulo" ~ "Brazil"))
+
+dados <- dados %>%
+  mutate(Oropharynxscc = ifelse(Oropharynxscc == 2, 0, 1)) %>%
+  mutate(Larynxscc = ifelse(Larynxscc == 2, 0, 1)) %>%
+  mutate(Oralscc = ifelse(Oralscc == 2, 0, 1))
+
+dadoslarynx2 <- dados %>%
+  filter(!is.na(Larynxscc))
+dadosoropharynx2 <- dados %>%
+  filter(!is.na(Oropharynxscc))
+dadosoral2 <- dados %>%
+  filter(!is.na(Oralscc))
+
+write.csv2(dadoslarynx2, file = "dadoslarynx2.csv")
+write.csv2(dadosoropharynx2, file = "dadosoropharynx2.csv")
+write.csv2(dadosoral2, file = "dadosoral2.csv")
+
+dadoslarynx2 <- read.csv2("dadoslarynx2.csv")
+dadosoropharynx2 <- read.csv2("dadosoropharynx2.csv")
+dadosoral2 <- read.csv2("dadosoral2.csv")
+
+dadosoral2 <- dadosoral2 %>%
+  mutate(centers2 = case_when(
+    centers1 %in% c("Germany", "Central Europe") ~ "Central Europe",
+    centers1 %in% c("Italy", "France") ~ "Western Southern Europe",
+    centers1 == "United States" ~ "North America",
+    centers1 == "Brazil" ~ "South America"))
+
+dadosoropharynx2 <- dadosoropharynx2 %>%
+  mutate(centers2 = case_when(
+    centers1 %in% c("Germany", "Central Europe") ~ "Central Europe",
+    centers1 %in% c("Italy", "France") ~ "Western Southern Europe",
+    centers1 == "United States" ~ "North America",
+    centers1 == "Brazil" ~ "South America"))
+
+dadoslarynx2 <- dadoslarynx2 %>%
+  mutate(centers2 = case_when(
+    centers1 %in% c("Germany", "Central Europe") ~ "Central Europe",
+    centers1 %in% c("Italy", "France") ~ "Western Southern Europe",
+    centers1 == "United States" ~ "North America",
+    centers1 == "Brazil" ~ "South America"))
+
+for(center in unique(dadoslarynx2$centers2)) {
+  assign(paste0("dadoslarynx2_", gsub(" ", "_", center)), 
+         subset(dadoslarynx2, centers2 == center))
+}
+for(center in unique(dadosoropharynx2$centers2)) {
+  assign(paste0("dadosoropharynx2_", gsub(" ", "_", center)), 
+         subset(dadosoropharynx2, centers2 == center))
+}
+for(center in unique(dadosoral2$centers2)) {
+  assign(paste0("dadosoral2_", gsub(" ", "_", center)), 
+         subset(dadosoral2, centers2 == center))
+}
+
+# Logistic regression (tobacco pack/years) (Oral cavity)----
+
+# Brazil
+dadosoral2_Brazil$tabpack <- relevel(factor(dadosoral2_Brazil$tabpack), ref = "0.1-10")
+mod.brazil <- glm(Oralscc ~ tabpack + sex + age_cat, 
+                  family = binomial(logit), data = dadosoral2_Brazil)
+summary(mod.brazil)
+exp(coef(mod.brazil))
+exp(confint(mod.brazil))
+
+# France
+dadosoral2_France$tabpack <- relevel(factor(dadosoral2_France$tabpack), ref = "0.1-10")
+mod.france <- glm(Oralscc ~ tabpack + sex + age_cat, 
+                  family = binomial(logit), data = dadosoral2_France)
+summary(mod.france)
+exp(coef(mod.france))
+exp(confint(mod.france))
+
+# Italy
+dadosoral2_Italy$tabpack <- relevel(factor(dadosoral2_Italy$tabpack), ref = "0.1-10")
+mod.italy <- glm(Oralscc ~ tabpack + sex + age_cat, 
+                  family = binomial(logit), data = dadosoral2_Italy)
+summary(mod.italy)
+exp(coef(mod.italy))
+exp(confint(mod.italy))
+
+# United States
+dadosoral2_United_States$tabpack <- relevel(factor(dadosoral2_United_States$tabpack), ref = "0.1-10")
+mod.usa <- glm(Oralscc ~ tabpack + sex + age_cat, 
+               family = binomial(logit), data = dadosoral2_United_States)
+summary(mod.usa)
+exp(coef(mod.usa))
+exp(confint(mod.usa))
+
+# Central Europe
+dadosoral2_Central_Europe$tabpack <- relevel(factor(dadosoral2_Central_Europe$tabpack), ref = "0.1-10")
+mod.centraleur <- glm(Oralscc ~ tabpack + sex + age_cat, 
+                  family = binomial(logit), data = dadosoral2_Central_Europe)
+summary(mod.centraleur)
+exp(coef(mod.centraleur))
+exp(confint(mod.centraleur))
+
+# Western Europe
+dadosoral2_Western_Southern_Europe$tabpack <- relevel(factor(dadosoral2_Western_Southern_Europe$tabpack), ref = "0.1-10")
+mod.weseur <- glm(Oralscc ~ tabpack + sex + age_cat, 
+                      family = binomial(logit), data = dadosoral2_Western_Southern_Europe)
+summary(mod.weseur)
+exp(coef(mod.weseur))
+exp(confint(mod.weseur))
+
+# North America
+dadosoral2_North_America$tabpack <- relevel(factor(dadosoral2_North_America$tabpack), ref = "0.1-10")
+mod.northame <- glm(Oralscc ~ tabpack + sex + age_cat, 
+                      family = binomial(logit), data = dadosoral2_North_America)
+summary(mod.northame)
+exp(coef(mod.northame))
+exp(confint(mod.northame))
+
+# South America
+dadosoral2_South_America$tabpack <- relevel(factor(dadosoral2_South_America$tabpack), ref = "0.1-10")
+mod.southame <- glm(Oralscc ~ tabpack + sex + age_cat, 
+                      family = binomial(logit), data = dadosoral2_South_America)
+summary(mod.southame)
+exp(coef(mod.southame))
+exp(confint(mod.southame))
+
+
+# Logistic regression (number drinks) (Oral cavity)----
+
+# Brazil
+dadosoral2_Brazil$drink_day_cat <- relevel(factor(dadosoral2_Brazil$drink_day_cat), ref = "0 - 0.9")
+mod.brazil <- glm(Oralscc ~ drink_day_cat + sex + age_cat, 
+                  family = binomial(logit), data = dadosoral2_Brazil)
+summary(mod.brazil)
+exp(coef(mod.brazil))
+exp(confint(mod.brazil))
+
+# France
+dadosoral2_France$drink_day_cat <- relevel(factor(dadosoral2_France$drink_day_cat), ref = "0 - 0.9")
+mod.france <- glm(Oralscc ~ drink_day_cat + sex + age_cat, 
+                  family = binomial(logit), data = dadosoral2_France)
+summary(mod.france)
+exp(coef(mod.france))
+exp(confint(mod.france))
+
+# Italy
+dadosoral2_Italy$drink_day_cat <- relevel(factor(dadosoral2_Italy$drink_day_cat), ref = "0 - 0.9")
+mod.italy <- glm(Oralscc ~ drink_day_cat + sex + age_cat, 
+                 family = binomial(logit), data = dadosoral2_Italy)
+summary(mod.italy)
+exp(coef(mod.italy))
+exp(confint(mod.italy))
+
+# United States
+dadosoral2_United_States$drink_day_cat <- relevel(factor(dadosoral2_United_States$drink_day_cat), ref = "0 - 0.9")
+mod.usa <- glm(Oralscc ~ drink_day_cat + sex + age_cat +edu_cat, 
+               family = binomial(logit), data = dadosoral2_United_States)
+summary(mod.usa)
+exp(coef(mod.usa))
+exp(confint(mod.usa))
+
+# Central Europe
+dadosoral2_Central_Europe$drink_day_cat <- relevel(factor(dadosoral2_Central_Europe$drink_day_cat), ref = "0 - 0.9")
+mod.centraleur <- glm(Oralscc ~ drink_day_cat + sex + age_cat, 
+                      family = binomial(logit), data = dadosoral2_Central_Europe)
+summary(mod.centraleur)
+exp(coef(mod.centraleur))
+exp(confint(mod.centraleur))
+
+# Western Europe
+dadosoral2_Western_Southern_Europe$drink_day_cat <- relevel(factor(dadosoral2_Western_Southern_Europe$drink_day_cat), ref = "0 - 0.9")
+mod.weseur <- glm(Oralscc ~ drink_day_cat + sex + age_cat, 
+                  family = binomial(logit), data = dadosoral2_Western_Southern_Europe)
+summary(mod.weseur)
+exp(coef(mod.weseur))
+exp(confint(mod.weseur))
+
+# North America
+dadosoral2_North_America$drink_day_cat <- relevel(factor(dadosoral2_North_America$drink_day_cat), ref = "0 - 0.9")
+mod.northame <- glm(Oralscc ~ drink_day_cat + sex + age_cat, 
+                    family = binomial(logit), data = dadosoral2_North_America)
+summary(mod.northame)
+exp(coef(mod.northame))
+exp(confint(mod.northame))
+
+# South America
+dadosoral2_South_America$drink_day_cat <- relevel(factor(dadosoral2_South_America$drink_day_cat), ref = "0 - 0.9")
+mod.southame <- glm(Oralscc ~ drink_day_cat + sex + age_cat, 
+                    family = binomial(logit), data = dadosoral2_South_America)
+summary(mod.southame)
+exp(coef(mod.southame))
+exp(confint(mod.southame))
+
+# Logistic regression (time smoking) (Oral cavity)----
+
+# Brazil
+mod.brazil <- glm(Oralscc ~ time_smok + sex + age_cat, 
+                  family = binomial(logit), data = dadosoral2_Brazil)
+summary(mod.brazil)
+exp(coef(mod.brazil))
+exp(confint(mod.brazil))
+
+# France
+mod.france <- glm(Oralscc ~ time_smok + sex + age_cat, 
+                  family = binomial(logit), data = dadosoral2_France)
+summary(mod.france)
+exp(coef(mod.france))
+exp(confint(mod.france))
+
+# Italy
+mod.italy <- glm(Oralscc ~ time_smok + sex + age_cat, 
+                 family = binomial(logit), data = dadosoral2_Italy)
+summary(mod.italy)
+exp(coef(mod.italy))
+exp(confint(mod.italy))
+
+# United States
+mod.usa <- glm(Oralscc ~ time_smok + sex + age_cat, 
+               family = binomial(logit), data = dadosoral2_United_States)
+summary(mod.usa)
+exp(coef(mod.usa))
+exp(confint(mod.usa))
+
+# Central Europe
+mod.centraleur <- glm(Oralscc ~ time_smok + sex + age_cat, 
+                      family = binomial(logit), data = dadosoral2_Central_Europe)
+summary(mod.centraleur)
+exp(coef(mod.centraleur))
+exp(confint(mod.centraleur))
+
+# Western Europe
+mod.weseur <- glm(Oralscc ~ time_smok + sex + age_cat, 
+                  family = binomial(logit), data = dadosoral2_Western_Southern_Europe)
+summary(mod.weseur)
+exp(coef(mod.weseur))
+exp(confint(mod.weseur))
+
+# North America
+mod.northame <- glm(Oralscc ~ time_smok + sex + age_cat, 
+                    family = binomial(logit), data = dadosoral2_North_America)
+summary(mod.northame)
+exp(coef(mod.northame))
+exp(confint(mod.northame))
+
+# South America
+mod.southame <- glm(Oralscc ~ time_smok + sex + age_cat, 
+                    family = binomial(logit), data = dadosoral2_South_America)
+summary(mod.southame)
+exp(coef(mod.southame))
+exp(confint(mod.southame))
+
+# Logistic regression (age stop smoking) (Oral cavity)----
+
+# Brazil
+dadosoral2_Brazil$stop_smok <- relevel(factor(dadosoral2_Brazil$stop_smok), ref = "≤ 45")
+mod.brazil <- glm(Oralscc ~ stop_smok + sex + age_cat, 
+                  family = binomial(logit), data = dadosoral2_Brazil)
+summary(mod.brazil)
+exp(coef(mod.brazil))
+exp(confint(mod.brazil))
+
+# France
+dadosoral2_France$stop_smok <- relevel(factor(dadosoral2_France$stop_smok), ref = "≤ 45")
+mod.france <- glm(Oralscc ~ stop_smok + sex + age_cat, 
+                  family = binomial(logit), data = dadosoral2_France)
+summary(mod.france)
+exp(coef(mod.france))
+exp(confint(mod.france))
+
+# Italy
+dadosoral2_Italy$stop_smok <- relevel(factor(dadosoral2_Italy$stop_smok), ref = "≤ 45")
+mod.italy <- glm(Oralscc ~ stop_smok + sex + age_cat, 
+                 family = binomial(logit), data = dadosoral2_Italy)
+summary(mod.italy)
+exp(coef(mod.italy))
+exp(confint(mod.italy))
+
+# United States
+dadosoral2_United_States$stop_smok <- relevel(factor(dadosoral2_United_States$stop_smok), ref = "≤ 45")
+mod.usa <- glm(Oralscc ~ stop_smok + sex + age_cat, 
+               family = binomial(logit), data = dadosoral2_United_States)
+summary(mod.usa)
+exp(coef(mod.usa))
+exp(confint(mod.usa))
+
+# Central Europe
+dadosoral2_Central_Europe$stop_smok <- relevel(factor(dadosoral2_Central_Europe$stop_smok), ref = "≤ 45")
+mod.centraleur <- glm(Oralscc ~ stop_smok + sex + age_cat, 
+                      family = binomial(logit), data = dadosoral2_Central_Europe)
+summary(mod.centraleur)
+exp(coef(mod.centraleur))
+exp(confint(mod.centraleur))
+
+# Western Europe
+dadosoral2_Western_Southern_Europe$stop_smok <- relevel(factor(dadosoral2_Western_Southern_Europe$stop_smok), ref = "≤ 45")
+mod.weseur <- glm(Oralscc ~ stop_smok + sex + age_cat, 
+                  family = binomial(logit), data = dadosoral2_Western_Southern_Europe)
+summary(mod.weseur)
+exp(coef(mod.weseur))
+exp(confint(mod.weseur))
+
+# North America
+dadosoral2_North_America$stop_smok <- relevel(factor(dadosoral2_North_America$stop_smok), ref = "≤ 45")
+mod.northame <- glm(Oralscc ~ stop_smok + sex + age_cat, 
+                    family = binomial(logit), data = dadosoral2_North_America)
+summary(mod.northame)
+exp(coef(mod.northame))
+exp(confint(mod.northame))
+
+# South America
+dadosoral2_South_America$stop_smok <- relevel(factor(dadosoral2_South_America$stop_smok), ref = "≤ 45")
+mod.southame <- glm(Oralscc ~ stop_smok + sex + age_cat, 
+                    family = binomial(logit), data = dadosoral2_South_America)
+summary(mod.southame)
+exp(coef(mod.southame))
+exp(confint(mod.southame))
+
+
+# Logistic regression (tobacco pack/years) (Oropharynx)----
+
+# Brazil
+dadosoropharynx2_Brazil$tabpack <- relevel(factor(dadosoropharynx2_Brazil$tabpack), ref = "0.1-10")
+mod.brazil <- glm(Oropharynxscc ~ tabpack + sex + age_cat, 
+                  family = binomial(logit), data = dadosoropharynx2_Brazil)
+summary(mod.brazil)
+exp(coef(mod.brazil))
+exp(confint(mod.brazil))
+
+# France
+dadosoropharynx2_France$tabpack <- relevel(factor(dadosoropharynx2_France$tabpack), ref = "0.1-10")
+mod.france <- glm(Oropharynxscc ~ tabpack + sex + age_cat, 
+                  family = binomial(logit), data = dadosoropharynx2_France)
+summary(mod.france)
+exp(coef(mod.france))
+exp(confint(mod.france))
+
+# Italy
+dadosoropharynx2_Italy$tabpack <- relevel(factor(dadosoropharynx2_Italy$tabpack), ref = "0.1-10")
+mod.italy <- glm(Oropharynxscc ~ tabpack + sex + age_cat, 
+                 family = binomial(logit), data = dadosoropharynx2_Italy)
+summary(mod.italy)
+exp(coef(mod.italy))
+exp(confint(mod.italy))
+# United States
+dadosoropharynx2_United_States$tabpack <- relevel(factor(dadosoropharynx2_United_States$tabpack), ref = "0.1-10")
+mod.usa <- glm(Oropharynxscc ~ tabpack + sex + age_cat, 
+               family = binomial(logit), data = dadosoropharynx2_United_States)
+summary(mod.usa)
+exp(coef(mod.usa))
+exp(confint(mod.usa))
+
+# Central Europe
+dadosoropharynx2_Central_Europe$tabpack <- relevel(factor(dadosoropharynx2_Central_Europe$tabpack), ref = "0.1-10")
+mod.centraleur <- glm(Oropharynxscc ~ tabpack + sex + age_cat, 
+                      family = binomial(logit), data = dadosoropharynx2_Central_Europe)
+summary(mod.centraleur)
+exp(coef(mod.centraleur))
+exp(confint(mod.centraleur))
+
+# Western Europe
+dadosoropharynx2_Western_Southern_Europe$tabpack <- relevel(factor(dadosoropharynx2_Western_Southern_Europe$tabpack), ref = "0.1-10")
+mod.weseur <- glm(Oropharynxscc ~ tabpack + sex + age_cat, 
+                  family = binomial(logit), data = dadosoropharynx2_Western_Southern_Europe)
+summary(mod.weseur)
+exp(coef(mod.weseur))
+exp(confint(mod.weseur))
+
+# North America
+dadosoropharynx2_North_America$tabpack <- relevel(factor(dadosoropharynx2_North_America$tabpack), ref = "0.1-10")
+mod.northame <- glm(Oropharynxscc ~ tabpack + sex + age_cat, 
+                    family = binomial(logit), data = dadosoropharynx2_North_America)
+summary(mod.northame)
+exp(coef(mod.northame))
+exp(confint(mod.northame))
+
+# South America
+dadosoropharynx2_South_America$tabpack <- relevel(factor(dadosoropharynx2_South_America$tabpack), ref = "0.1-10")
+mod.southame <- glm(Oropharynxscc ~ tabpack + sex + age_cat, 
+                    family = binomial(logit), data = dadosoropharynx2_South_America)
+summary(mod.southame)
+exp(coef(mod.southame))
+exp(confint(mod.southame))
+
+
+# Logistic regression (number drinks) (Oropharynx)----
+
+# Brazil
+dadosoropharynx2_Brazil$drink_day_cat <- relevel(factor(dadosoropharynx2_Brazil$drink_day_cat), ref = "0 - 0.9")
+mod.brazil <- glm(Oropharynxscc ~ drink_day_cat + sex + age_cat, 
+                  family = binomial(logit), data = dadosoropharynx2_Brazil)
+summary(mod.brazil)
+exp(coef(mod.brazil))
+exp(confint(mod.brazil))
+
+# France
+dadosoropharynx2_France$drink_day_cat <- relevel(factor(dadosoropharynx2_France$drink_day_cat), ref = "0 - 0.9")
+mod.france <- glm(Oropharynxscc ~ drink_day_cat + sex + age_cat, 
+                  family = binomial(logit), data = dadosoropharynx2_France)
+summary(mod.france)
+exp(coef(mod.france))
+exp(confint(mod.france))
+
+# Italy
+dadosoropharynx2_Italy$drink_day_cat <- relevel(factor(dadosoropharynx2_Italy$drink_day_cat), ref = "0 - 0.9")
+mod.italy <- glm(Oropharynxscc ~ drink_day_cat + sex + age_cat, 
+                 family = binomial(logit), data = dadosoropharynx2_Italy)
+summary(mod.italy)
+exp(coef(mod.italy))
+exp(confint(mod.italy))
+
+# United States
+dadosoropharynx2_United_States$drink_day_cat <- relevel(factor(dadosoropharynx2_United_States$drink_day_cat), ref = "0 - 0.9")
+mod.usa <- glm(Oropharynxscc ~ drink_day_cat + sex + age_cat +edu_cat, 
+               family = binomial(logit), data = dadosoropharynx2_United_States)
+summary(mod.usa)
+exp(coef(mod.usa))
+exp(confint(mod.usa))
+
+# Central Europe
+dadosoropharynx2_Central_Europe$drink_day_cat <- relevel(factor(dadosoropharynx2_Central_Europe$drink_day_cat), ref = "0 - 0.9")
+mod.centraleur <- glm(Oropharynxscc ~ drink_day_cat + sex + age_cat, 
+                      family = binomial(logit), data = dadosoropharynx2_Central_Europe)
+summary(mod.centraleur)
+exp(coef(mod.centraleur))
+exp(confint(mod.centraleur))
+
+# Western Europe
+dadosoropharynx2_Western_Southern_Europe$drink_day_cat <- relevel(factor(dadosoropharynx2_Western_Southern_Europe$drink_day_cat), ref = "0 - 0.9")
+mod.weseur <- glm(Oropharynxscc ~ drink_day_cat + sex + age_cat, 
+                  family = binomial(logit), data = dadosoropharynx2_Western_Southern_Europe)
+summary(mod.weseur)
+exp(coef(mod.weseur))
+exp(confint(mod.weseur))
+
+# North America
+dadosoropharynx2_North_America$drink_day_cat <- relevel(factor(dadosoropharynx2_North_America$drink_day_cat), ref = "0 - 0.9")
+mod.northame <- glm(Oropharynxscc ~ drink_day_cat + sex + age_cat, 
+                    family = binomial(logit), data = dadosoropharynx2_North_America)
+summary(mod.northame)
+exp(coef(mod.northame))
+exp(confint(mod.northame))
+
+# South America
+dadosoropharynx2_South_America$drink_day_cat <- relevel(factor(dadosoropharynx2_South_America$drink_day_cat), ref = "0 - 0.9")
+mod.southame <- glm(Oropharynxscc ~ drink_day_cat + sex + age_cat, 
+                    family = binomial(logit), data = dadosoropharynx2_South_America)
+summary(mod.southame)
+exp(coef(mod.southame))
+exp(confint(mod.southame))
+
+# Logistic regression (time smoking) (Oropharynx)----
+
+# Brazil
+mod.brazil <- glm(Oropharynxscc ~ time_smok + sex + age_cat, 
+                  family = binomial(logit), data = dadosoropharynx2_Brazil)
+summary(mod.brazil)
+exp(coef(mod.brazil))
+exp(confint(mod.brazil))
+
+# France
+mod.france <- glm(Oropharynxscc ~ time_smok + sex + age_cat, 
+                  family = binomial(logit), data = dadosoropharynx2_France)
+summary(mod.france)
+exp(coef(mod.france))
+exp(confint(mod.france))
+
+# Italy
+mod.italy <- glm(Oropharynxscc ~ time_smok + sex + age_cat, 
+                 family = binomial(logit), data = dadosoropharynx2_Italy)
+summary(mod.italy)
+exp(coef(mod.italy))
+exp(confint(mod.italy))
+
+# United States
+mod.usa <- glm(Oropharynxscc ~ time_smok + sex + age_cat, 
+               family = binomial(logit), data = dadosoropharynx2_United_States)
+summary(mod.usa)
+exp(coef(mod.usa))
+exp(confint(mod.usa))
+
+# Central Europe
+mod.centraleur <- glm(Oropharynxscc ~ time_smok + sex + age_cat, 
+                      family = binomial(logit), data = dadosoropharynx2_Central_Europe)
+summary(mod.centraleur)
+exp(coef(mod.centraleur))
+exp(confint(mod.centraleur))
+
+# Western Europe
+mod.weseur <- glm(Oropharynxscc ~ time_smok + sex + age_cat, 
+                  family = binomial(logit), data = dadosoropharynx2_Western_Southern_Europe)
+summary(mod.weseur)
+exp(coef(mod.weseur))
+exp(confint(mod.weseur))
+
+# North America
+mod.northame <- glm(Oropharynxscc ~ time_smok + sex + age_cat, 
+                    family = binomial(logit), data = dadosoropharynx2_North_America)
+summary(mod.northame)
+exp(coef(mod.northame))
+exp(confint(mod.northame))
+
+# South America
+mod.southame <- glm(Oropharynxscc ~ time_smok + sex + age_cat, 
+                    family = binomial(logit), data = dadosoropharynx2_South_America)
+summary(mod.southame)
+exp(coef(mod.southame))
+exp(confint(mod.southame))
+
+# Logistic regression (age stop smoking) (Oropharynx)----
+
+# Brazil
+dadosoropharynx2_Brazil$stop_smok <- relevel(factor(dadosoropharynx2_Brazil$stop_smok), ref = "≤ 45")
+mod.brazil <- glm(Oropharynxscc ~ stop_smok + sex + age_cat, 
+                  family = binomial(logit), data = dadosoropharynx2_Brazil)
+summary(mod.brazil)
+exp(coef(mod.brazil))
+exp(confint(mod.brazil))
+
+# France
+dadosoropharynx2_France$stop_smok <- relevel(factor(dadosoropharynx2_France$stop_smok), ref = "≤ 45")
+mod.france <- glm(Oropharynxscc ~ stop_smok + sex + age_cat, 
+                  family = binomial(logit), data = dadosoropharynx2_France)
+summary(mod.france)
+exp(coef(mod.france))
+exp(confint(mod.france))
+
+# Italy
+dadosoropharynx2_Italy$stop_smok <- relevel(factor(dadosoropharynx2_Italy$stop_smok), ref = "≤ 45")
+mod.italy <- glm(Oropharynxscc ~ stop_smok + sex + age_cat, 
+                 family = binomial(logit), data = dadosoropharynx2_Italy)
+summary(mod.italy)
+exp(coef(mod.italy))
+exp(confint(mod.italy))
+
+# United States
+dadosoropharynx2_United_States$stop_smok <- relevel(factor(dadosoropharynx2_United_States$stop_smok), ref = "≤ 45")
+mod.usa <- glm(Oropharynxscc ~ stop_smok + sex + age_cat, 
+               family = binomial(logit), data = dadosoropharynx2_United_States)
+summary(mod.usa)
+exp(coef(mod.usa))
+exp(confint(mod.usa))
+
+# Central Europe
+dadosoropharynx2_Central_Europe$stop_smok <- relevel(factor(dadosoropharynx2_Central_Europe$stop_smok), ref = "≤ 45")
+mod.centraleur <- glm(Oropharynxscc ~ stop_smok + sex + age_cat, 
+                      family = binomial(logit), data = dadosoropharynx2_Central_Europe)
+summary(mod.centraleur)
+exp(coef(mod.centraleur))
+exp(confint(mod.centraleur))
+
+# Western Europe
+dadosoropharynx2_Western_Southern_Europe$stop_smok <- relevel(factor(dadosoropharynx2_Western_Southern_Europe$stop_smok), ref = "≤ 45")
+mod.weseur <- glm(Oropharynxscc ~ stop_smok + sex + age_cat, 
+                  family = binomial(logit), data = dadosoropharynx2_Western_Southern_Europe)
+summary(mod.weseur)
+exp(coef(mod.weseur))
+exp(confint(mod.weseur))
+
+# North America
+dadosoropharynx2_North_America$stop_smok <- relevel(factor(dadosoropharynx2_North_America$stop_smok), ref = "≤ 45")
+mod.northame <- glm(Oropharynxscc ~ stop_smok + sex + age_cat, 
+                    family = binomial(logit), data = dadosoropharynx2_North_America)
+summary(mod.northame)
+exp(coef(mod.northame))
+exp(confint(mod.northame))
+
+# South America
+dadosoropharynx2_South_America$stop_smok <- relevel(factor(dadosoropharynx2_South_America$stop_smok), ref = "≤ 45")
+mod.southame <- glm(Oropharynxscc ~ stop_smok + sex + age_cat, 
+                    family = binomial(logit), data = dadosoropharynx2_South_America)
+summary(mod.southame)
+exp(coef(mod.southame))
+exp(confint(mod.southame))
+
+
+# Logistic regression (tobacco pack/years) (Larynx)----
+
+# Brazil
+dadoslarynx2_Brazil$tabpack <- relevel(factor(dadoslarynx2_Brazil$tabpack), ref = "0.1-10")
+mod.brazil <- glm(Larynxscc ~ tabpack + sex + age_cat, 
+                  family = binomial(logit), data = dadoslarynx2_Brazil)
+summary(mod.brazil)
+exp(coef(mod.brazil))
+exp(confint(mod.brazil))
+
+# France
+dadoslarynx2_France$tabpack <- relevel(factor(dadoslarynx2_France$tabpack), ref = "0.1-10")
+mod.france <- glm(Larynxscc ~ tabpack + sex + age_cat, 
+                  family = binomial(logit), data = dadoslarynx2_France)
+summary(mod.france)
+exp(coef(mod.france))
+exp(confint(mod.france))
+
+# Italy
+dadoslarynx2_Italy$tabpack <- relevel(factor(dadoslarynx2_Italy$tabpack), ref = "0.1-10")
+mod.italy <- glm(Larynxscc ~ tabpack + sex + age_cat, 
+                 family = binomial(logit), data = dadoslarynx2_Italy)
+summary(mod.italy)
+exp(coef(mod.italy))
+exp(confint(mod.italy))
+
+# United States
+dadoslarynx2_United_States$tabpack <- relevel(factor(dadoslarynx2_United_States$tabpack), ref = "0.1-10")
+mod.usa <- glm(Larynxscc ~ tabpack + sex + age_cat, 
+               family = binomial(logit), data = dadoslarynx2_United_States)
+summary(mod.usa)
+exp(coef(mod.usa))
+exp(confint(mod.usa))
+
+# Central Europe
+dadoslarynx2_Central_Europe$tabpack <- relevel(factor(dadoslarynx2_Central_Europe$tabpack), ref = "0.1-10")
+mod.centraleur <- glm(Larynxscc ~ tabpack + sex + age_cat, 
+                      family = binomial(logit), data = dadoslarynx2_Central_Europe)
+summary(mod.centraleur)
+exp(coef(mod.centraleur))
+exp(confint(mod.centraleur))
+
+# Western Europe
+dadoslarynx2_Western_Southern_Europe$tabpack <- relevel(factor(dadoslarynx2_Western_Southern_Europe$tabpack), ref = "0.1-10")
+mod.weseur <- glm(Larynxscc ~ tabpack + sex + age_cat, 
+                  family = binomial(logit), data = dadoslarynx2_Western_Southern_Europe)
+summary(mod.weseur)
+exp(coef(mod.weseur))
+exp(confint(mod.weseur))
+
+# North America
+dadoslarynx2_North_America$tabpack <- relevel(factor(dadoslarynx2_North_America$tabpack), ref = "0.1-10")
+mod.northame <- glm(Larynxscc ~ tabpack + sex + age_cat, 
+                    family = binomial(logit), data = dadoslarynx2_North_America)
+summary(mod.northame)
+exp(coef(mod.northame))
+exp(confint(mod.northame))
+
+# South America
+dadoslarynx2_South_America$tabpack <- relevel(factor(dadoslarynx2_South_America$tabpack), ref = "0.1-10")
+mod.southame <- glm(Larynxscc ~ tabpack + sex + age_cat, 
+                    family = binomial(logit), data = dadoslarynx2_South_America)
+summary(mod.southame)
+exp(coef(mod.southame))
+exp(confint(mod.southame))
+
+
+# Logistic regression (number drinks) (Larynx)----
+
+# Brazil
+dadoslarynx2_Brazil$drink_day_cat <- relevel(factor(dadoslarynx2_Brazil$drink_day_cat), ref = "0 - 0.9")
+mod.brazil <- glm(Larynxscc ~ drink_day_cat + sex + age_cat, 
+                  family = binomial(logit), data = dadoslarynx2_Brazil)
+summary(mod.brazil)
+exp(coef(mod.brazil))
+exp(confint(mod.brazil))
+
+# France
+dadoslarynx2_France$drink_day_cat <- relevel(factor(dadoslarynx2_France$drink_day_cat), ref = "0 - 0.9")
+mod.france <- glm(Larynxscc ~ drink_day_cat + sex + age_cat, 
+                  family = binomial(logit), data = dadoslarynx2_France)
+summary(mod.france)
+exp(coef(mod.france))
+exp(confint(mod.france))
+
+# Italy
+dadoslarynx2_Italy$drink_day_cat <- relevel(factor(dadoslarynx2_Italy$drink_day_cat), ref = "0 - 0.9")
+mod.italy <- glm(Larynxscc ~ drink_day_cat + sex + age_cat, 
+                 family = binomial(logit), data = dadoslarynx2_Italy)
+summary(mod.italy)
+exp(coef(mod.italy))
+exp(confint(mod.italy))
+
+# United States
+dadoslarynx2_United_States$drink_day_cat <- relevel(factor(dadoslarynx2_United_States$drink_day_cat), ref = "0 - 0.9")
+mod.usa <- glm(Larynxscc ~ drink_day_cat + sex + age_cat +edu_cat, 
+               family = binomial(logit), data = dadoslarynx2_United_States)
+summary(mod.usa)
+exp(coef(mod.usa))
+exp(confint(mod.usa))
+
+# Central Europe
+dadoslarynx2_Central_Europe$drink_day_cat <- relevel(factor(dadoslarynx2_Central_Europe$drink_day_cat), ref = "0 - 0.9")
+mod.centraleur <- glm(Larynxscc ~ drink_day_cat + sex + age_cat, 
+                      family = binomial(logit), data = dadoslarynx2_Central_Europe)
+summary(mod.centraleur)
+exp(coef(mod.centraleur))
+exp(confint(mod.centraleur))
+
+# Western Europe
+dadoslarynx2_Western_Southern_Europe$drink_day_cat <- relevel(factor(dadoslarynx2_Western_Southern_Europe$drink_day_cat), ref = "0 - 0.9")
+mod.weseur <- glm(Larynxscc ~ drink_day_cat + sex + age_cat, 
+                  family = binomial(logit), data = dadoslarynx2_Western_Southern_Europe)
+summary(mod.weseur)
+exp(coef(mod.weseur))
+exp(confint(mod.weseur))
+
+# North America
+dadoslarynx2_North_America$drink_day_cat <- relevel(factor(dadoslarynx2_North_America$drink_day_cat), ref = "0 - 0.9")
+mod.northame <- glm(Larynxscc ~ drink_day_cat + sex + age_cat, 
+                    family = binomial(logit), data = dadoslarynx2_North_America)
+summary(mod.northame)
+exp(coef(mod.northame))
+exp(confint(mod.northame))
+
+# South America
+dadoslarynx2_South_America$drink_day_cat <- relevel(factor(dadoslarynx2_South_America$drink_day_cat), ref = "0 - 0.9")
+mod.southame <- glm(Larynxscc ~ drink_day_cat + sex + age_cat, 
+                    family = binomial(logit), data = dadoslarynx2_South_America)
+summary(mod.southame)
+exp(coef(mod.southame))
+exp(confint(mod.southame))
+
+# Logistic regression (time smoking) (Larynx)----
+
+# Brazil
+mod.brazil <- glm(Larynxscc ~ time_smok + sex + age_cat, 
+                  family = binomial(logit), data = dadoslarynx2_Brazil)
+summary(mod.brazil)
+exp(coef(mod.brazil))
+exp(confint(mod.brazil))
+
+# France
+mod.france <- glm(Larynxscc ~ time_smok + sex + age_cat, 
+                  family = binomial(logit), data = dadoslarynx2_France)
+summary(mod.france)
+exp(coef(mod.france))
+exp(confint(mod.france))
+
+# Italy
+mod.italy <- glm(Larynxscc ~ time_smok + sex + age_cat, 
+                 family = binomial(logit), data = dadoslarynx2_Italy)
+summary(mod.italy)
+exp(coef(mod.italy))
+exp(confint(mod.italy))
+
+# United States
+mod.usa <- glm(Larynxscc ~ time_smok + sex + age_cat, 
+               family = binomial(logit), data = dadoslarynx2_United_States)
+summary(mod.usa)
+exp(coef(mod.usa))
+exp(confint(mod.usa))
+
+# Central Europe
+mod.centraleur <- glm(Larynxscc ~ time_smok + sex + age_cat, 
+                      family = binomial(logit), data = dadoslarynx2_Central_Europe)
+summary(mod.centraleur)
+exp(coef(mod.centraleur))
+exp(confint(mod.centraleur))
+
+# Western Europe
+mod.weseur <- glm(Larynxscc ~ time_smok + sex + age_cat, 
+                  family = binomial(logit), data = dadoslarynx2_Western_Southern_Europe)
+summary(mod.weseur)
+exp(coef(mod.weseur))
+exp(confint(mod.weseur))
+
+# North America
+mod.northame <- glm(Larynxscc ~ time_smok + sex + age_cat, 
+                    family = binomial(logit), data = dadoslarynx2_North_America)
+summary(mod.northame)
+exp(coef(mod.northame))
+exp(confint(mod.northame))
+
+# South America
+mod.southame <- glm(Larynxscc ~ time_smok + sex + age_cat, 
+                    family = binomial(logit), data = dadoslarynx2_South_America)
+summary(mod.southame)
+exp(coef(mod.southame))
+exp(confint(mod.southame))
+
+# Logistic regression (age stop smoking) (Larynx)----
+
+# Brazil
+dadoslarynx2_Brazil$stop_smok <- relevel(factor(dadoslarynx2_Brazil$stop_smok), ref = "≤ 45")
+mod.brazil <- glm(Larynxscc ~ stop_smok + sex + age_cat, 
+                  family = binomial(logit), data = dadoslarynx2_Brazil)
+summary(mod.brazil)
+exp(coef(mod.brazil))
+exp(confint(mod.brazil))
+
+# France
+dadoslarynx2_France$stop_smok <- relevel(factor(dadoslarynx2_France$stop_smok), ref = "≤ 45")
+mod.france <- glm(Larynxscc ~ stop_smok + sex + age_cat, 
+                  family = binomial(logit), data = dadoslarynx2_France)
+summary(mod.france)
+exp(coef(mod.france))
+exp(confint(mod.france))
+
+# Italy
+dadoslarynx2_Italy$stop_smok <- relevel(factor(dadoslarynx2_Italy$stop_smok), ref = "≤ 45")
+mod.italy <- glm(Larynxscc ~ stop_smok + sex + age_cat, 
+                 family = binomial(logit), data = dadoslarynx2_Italy)
+summary(mod.italy)
+exp(coef(mod.italy))
+exp(confint(mod.italy))
+
+# United States
+dadoslarynx2_United_States$stop_smok <- relevel(factor(dadoslarynx2_United_States$stop_smok), ref = "≤ 45")
+mod.usa <- glm(Larynxscc ~ stop_smok + sex + age_cat, 
+               family = binomial(logit), data = dadoslarynx2_United_States)
+summary(mod.usa)
+exp(coef(mod.usa))
+exp(confint(mod.usa))
+
+# Central Europe
+dadoslarynx2_Central_Europe$stop_smok <- relevel(factor(dadoslarynx2_Central_Europe$stop_smok), ref = "≤ 45")
+mod.centraleur <- glm(Larynxscc ~ stop_smok + sex + age_cat, 
+                      family = binomial(logit), data = dadoslarynx2_Central_Europe)
+summary(mod.centraleur)
+exp(coef(mod.centraleur))
+exp(confint(mod.centraleur))
+
+# Western Europe
+dadoslarynx2_Western_Southern_Europe$stop_smok <- relevel(factor(dadoslarynx2_Western_Southern_Europe$stop_smok), ref = "≤ 45")
+mod.weseur <- glm(Larynxscc ~ stop_smok + sex + age_cat, 
+                  family = binomial(logit), data = dadoslarynx2_Western_Southern_Europe)
+summary(mod.weseur)
+exp(coef(mod.weseur))
+exp(confint(mod.weseur))
+
+# North America
+dadoslarynx2_North_America$stop_smok <- relevel(factor(dadoslarynx2_North_America$stop_smok), ref = "≤ 45")
+mod.northame <- glm(Larynxscc ~ stop_smok + sex + age_cat, 
+                    family = binomial(logit), data = dadoslarynx2_North_America)
+summary(mod.northame)
+exp(coef(mod.northame))
+exp(confint(mod.northame))
+
+# South America
+dadoslarynx2_South_America$stop_smok <- relevel(factor(dadoslarynx2_South_America$stop_smok), ref = "≤ 45")
+mod.southame <- glm(Larynxscc ~ stop_smok + sex + age_cat, 
+                    family = binomial(logit), data = dadoslarynx2_South_America)
+summary(mod.southame)
+exp(coef(mod.southame))
+exp(confint(mod.southame))
+
+
+# Table Missing Values ----
+library(dplyr)
+
+# Function
+na_summary <- function(data, var) {
+  var <- rlang::ensym(var)  
+  data %>%
+    group_by(subtype2) %>%
+    summarise(
+      n_total = n(),
+      n_na = sum(is.na(!!var)),
+      perc_na = 100 * sum(is.na(!!var)) / n(),
+      .groups = "drop"
+    )
+}
+
+na_summary(dados, sex)
+na_summary(dados, age_cat)
+na_summary(dados, race_cat)
+na_summary(dados, edu_cat)
+na_summary(dados, inc_cat)
+na_summary(dados, num_fam_tobcancerb)
+
+na_summary(dados, tabpack)
+na_summary(dados, start_smok)
+na_summary(dados, stop_smok)
+na_summary(dados, time_smok)
+
+na_summary(dados, drinking_status)
+na_summary(dados, drink_day_cat)
+na_summary(dados, start_drink)
+na_summary(dados, stop_drink)
+na_summary(dados, time_drink)
